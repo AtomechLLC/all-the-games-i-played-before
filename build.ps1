@@ -26,6 +26,21 @@ if (Test-Path "$dir\wiki-links.json") {
     $wiki = $utf8.GetString([System.IO.File]::ReadAllBytes("$dir\wiki-links.json")).Trim()
 }
 
+# Headline counts, so the share preview and the cover page can't drift from the data.
+$games = $json | ConvertFrom-Json
+$count = $games.Count.ToString("N0", [System.Globalization.CultureInfo]::InvariantCulture)
+$rest = ($games.Count - 4).ToString("N0", [System.Globalization.CultureInfo]::InvariantCulture)
+$plats = @($games | ForEach-Object { $_.p } | Sort-Object -Unique).Count
+$html = $html.Replace("__COUNT__", $count).Replace("__PLATS__", "$plats")
+$plain = New-Object System.Text.UTF8Encoding($false)
+foreach ($f in "cover.html", "og.html") {
+    $t = $utf8.GetString([System.IO.File]::ReadAllBytes("$dir\$f"))
+    $t = $t -replace '[\d,]+ games, \d+ platforms', "$count games, $plats platforms"
+    $t = $t -replace '<b>[\d,+]+</b> (games)', "<b>$count</b> `$1" -replace '<b>\d+</b> (platforms)', "<b>$plats</b> `$1"
+    $t = $t -replace 'Somewhere in [\d,]+ games', "Somewhere in $count games" -replace '[\d,]+ more where those came from', "$rest more where those came from"
+    [System.IO.File]::WriteAllText("$dir\$f", $t, $plain)
+}
+
 $page = $html.Replace("__GAMES_DATA__", $json).Replace("__OWNER_DATA__", $owner).Replace("__SPRITE_DATA__", $sprites).Replace("__WIKI_DATA__", $wiki)
 $bom = New-Object System.Text.UTF8Encoding($true)
 [System.IO.File]::WriteAllText("$dir\checklist.html", $page, $bom)

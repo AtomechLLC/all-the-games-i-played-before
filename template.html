@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#17161B">
 <meta property="og:type" content="website">
 <meta property="og:title" content="All The Games I Played Before">
-<meta property="og:description" content="What are the games that built your taste? 1,800+ games, 33 platforms, Pong to now — check off everything you ever played and get your player card.">
+<meta property="og:description" content="What are the games that built your taste? __COUNT__ games, __PLATS__ platforms, Pong to now — check off everything you ever played and get your player card.">
 <meta property="og:url" content="https://atomechllc.github.io/all-the-games-i-played-before/">
 <meta property="og:image" content="https://atomechllc.github.io/all-the-games-i-played-before/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -283,7 +283,8 @@
   .psyche { margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 12px 16px 16px; }
   .psyche .pcol-h { margin-top: 0; }
   .psyche-grid { display: grid; grid-template-columns: 280px 1fr; gap: 8px 24px; align-items: start; }
-  @media (max-width: 800px) { .psyche-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 800px) { .psyche-grid { grid-template-columns: minmax(0, 1fr); } }
+  #psy-radar svg { max-width: 100%; height: auto; }
   .psy-radar-wrap { display: flex; justify-content: center; }
   .psy-title { font-size: clamp(15px, 2vw, 20px); line-height: 1.3; margin: 2px 0 8px; color: var(--gold); }
   .psy-prose { font-size: 13px; color: var(--muted); margin: 0 0 12px; max-width: 64ch; min-height: 57px; }
@@ -574,6 +575,7 @@
     z-index: 5;
   }
   .era { scroll-margin-top: calc(var(--bar-h, 120px) + 8px); }
+  .pcard { scroll-margin-top: calc(var(--bar-h, 110px) + 10px); }
   .era-eyebrow {
     display: block;
     font-family: "Silkscreen", "Courier New", monospace;
@@ -653,6 +655,7 @@
   }
   .card .meta .pdot { width: 8px; height: 8px; border-radius: 50%; background: var(--pc); flex: 0 0 8px; }
   .card .meta .plat { white-space: nowrap; }
+  .card .meta .plat-more { opacity: 0.65; }
   .card .meta .sales { margin-left: auto; font-size: 11px; }
   .card .note { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); font-style: italic; }
   .card[aria-pressed="true"] {
@@ -702,6 +705,12 @@
     padding: 24px 0 8px;
   }
   main.no-results .empty { display: block; }
+  .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--gold-strong); text-decoration: underline; cursor: pointer; }
+  .pc-what { font-size: 12.5px; color: var(--ink); margin: 1px 0 4px; }
+  .share-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+  .share-row[hidden] { display: none; }
+  .share-row #share-name { width: 150px; flex: 0 0 auto; }
+  .share-row #share-url { flex: 1 1 260px; min-width: 0; width: auto; text-overflow: ellipsis; }
 
   footer {
     border-top: 1px solid var(--line);
@@ -760,7 +769,7 @@
       <button class="export" id="steam-btn" type="button" title="Paste your Steam or Epic library page and check everything at once">🎮 Scan</button>
       <button class="export" id="compare-btn" type="button" title="Load a friend's exported .json to see your overlap">Compare</button>
       <button class="export" id="group-btn" type="button" title="Paste several friends' share links and see where all of you overlap">👥 Group</button>
-      <button class="export" id="share-btn" type="button" title="Copy a link that lets anyone compare against your checklist">Share</button>
+      <button class="export" id="share-btn" type="button" title="Get a link to your list that anyone can open and compare with theirs">🔗 Get my link</button>
       <button class="export" id="owner-compare-btn" type="button" hidden></button>
       <button class="export" id="export-btn" type="button" title="Download your played list as a .json file">Export</button>
       <span class="nudge" id="plat-nudge" hidden>
@@ -782,7 +791,7 @@
     <div class="pcard-inner" style="padding-top: 18px;">
       <span class="pcard-eyebrow">NEW GAME</span>
       <h2 class="pcard-arch px">WHICH OF THESE DID YOU OWN?</h2>
-      <p class="pcard-desc">Pick your platforms to trim the list down to your life, and set your birth year so every era shows your age. You can change both anytime. As you go: if you played it long enough to have an opinion, it counts. You don't have to finish it.</p>
+      <p class="pcard-desc">Pick your platforms to trim the list down to your life, and set your birth year so every era shows your age. You can change both anytime. As you go: if you played it long enough to have an opinion, it counts, finished or not. A remaster or a port counts as the same game.</p>
       <div class="ob-plats" id="ob-plats"></div>
       <div class="pcard-actions" style="margin-top: 14px;">
         <label class="hide-played">Born <input id="ob-birth" class="search" type="number" min="1930" max="2020" step="1" style="width:76px;flex:0 0 auto;"></label>
@@ -835,6 +844,7 @@
           </div>
           <div class="pcard-actions">
             <label class="hide-played">Born <input id="birth-year" class="search" type="number" min="1930" max="2020" step="1" style="width:76px;flex:0 0 auto;"></label>
+            <button class="export go" id="card-share-btn" type="button" hidden>🔗 Get my link</button>
             <button class="export" id="card-btn" type="button" hidden>Save card as image</button>
             <button class="export" id="gif-btn" type="button" hidden>🎞️ Get animated GIF</button>
           </div>
@@ -859,13 +869,33 @@
           </div>
           <div class="tl-wrap"><div class="tl-scroll" id="tl"></div><p class="mini-caption" id="tl-caption">Tap a dot to see the game.</p></div>
           <div class="pcard-cols">
-            <div><h3 class="pcol-h">PLATFORMS</h3><div id="pcard-plat"></div></div>
+            <div><h3 class="pcol-h">PLATFORMS</h3><div id="pcard-plat"></div>
+              <p class="mini-caption"><span id="plat-owned-note"></span> <button class="linkish" id="plat-owned-btn" type="button"></button></p></div>
             <div><h3 class="pcol-h">EMOTIONAL PALETTE</h3><div id="pcard-emotions"></div></div>
           </div>
           <div class="pcard-badges" id="pcard-badges"></div>
           <p class="mini-caption" id="badge-caption">Tap a badge for its name and how to earn it.</p>
         </div>
       </div>
+    </div>
+  </section>
+  <section class="pcard" id="share-panel" hidden>
+    <div class="pcard-inner" style="padding-top: 18px;">
+      <div class="pcard-head">
+        <div>
+          <span class="pcard-eyebrow">SHARE YOUR LIST</span>
+          <h2 class="pcard-arch px" id="share-title">HERE'S YOUR LINK</h2>
+          <p class="pcard-desc" id="share-desc"></p>
+        </div>
+        <div class="pcard-actions"><button class="export" id="share-close" type="button">Close</button></div>
+      </div>
+      <div class="share-row" id="share-row">
+        <label class="hide-played" for="share-name">Your name <input id="share-name" class="search" type="text" maxlength="24" placeholder="Optional" autocomplete="nickname"></label>
+        <input id="share-url" class="search mono" type="text" readonly aria-label="Your link">
+        <button class="export go" id="share-copy" type="button">Copy link</button>
+        <button class="export" id="share-native" type="button" hidden>Send to…</button>
+      </div>
+      <p class="mini-caption" id="share-status" role="status"></p>
     </div>
   </section>
   <section class="pcard" id="compare" hidden>
@@ -967,7 +997,7 @@
   </section>
   <div id="dense-view" hidden></div>
   <div id="eras"></div>
-  <p class="empty">No games match — clear the search or platform filters above.</p>
+  <p class="empty"><span id="empty-msg"></span> <button class="export" id="empty-all" type="button" hidden></button></p>
 </main>
 
 <div class="toast" id="toast" hidden>
@@ -1041,7 +1071,49 @@
   const STORE_KEY = "atgipb-played-v1";
   const eraOf = y => Math.min(8, Math.max(0, Math.floor((y - 1983) / 5)));
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  GAMES.forEach(g => { g.id = g.p + "-" + g.y + "-" + slug(g.t); g.era = eraOf(g.y); });
+  // Lowercase, accents and punctuation stripped, so "pokemon", "spiderman" and
+  // "philosophers stone" all find their game.
+  const searchKey = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/&/g, " and ").replace(/['\u2019.]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const ROMAN = { ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10, xi: 11, xii: 12, xiii: 13, xiv: 14, xv: 15, xvi: 16 };
+  const initials = t => searchKey(t).split(" ").map(w => ROMAN[w] || /^\d/.test(w) ? w : w[0]).join("");
+  GAMES.forEach(g => {
+    g.id = g.p + "-" + g.y + "-" + slug(g.t);
+    g.era = eraOf(g.y);
+    const words = searchKey(g.t + " " + (g.a || ""));
+    const digits = words.split(" ").filter(w => ROMAN[w]).map(w => ROMAN[w]).join(" ");
+    g.q = words + (digits ? " " + digits : "");
+    g.qJoined = words.replace(/ /g, "");
+    g.qInitials = [initials(g.t)].concat(g.t.split(/: | \u2013 | \u2014 /).slice(1).map(initials));
+  });
+  // "gta", "botw" and "tlou" work too: initials of the title or of its subtitle.
+  function matchesQuery(g, q) {
+    if (!q) return false;
+    const joined = q.replace(/ /g, "");
+    return q.split(" ").every(w => g.q.includes(w)) ||
+      (joined.length >= 5 && g.qJoined.includes(joined)) ||
+      (joined.length >= 3 && g.qInitials.some(a => a.startsWith(joined)));
+  }
+
+  // Most games came out on several systems: p is the one it's listed under and
+  // x holds the others. Once the player says what they owned, g.on narrows to
+  // those, so a PS4 player's card doesn't call them a PC player.
+  const platsOf = g => g.x ? [g.p].concat(g.x) : [g.p];
+  const isOnAny = (g, set) => set.has(g.p) || !!(g.x && g.x.some(c => set.has(c)));
+  let ownedPlats = new Set();
+  try { ownedPlats = new Set(JSON.parse(localStorage.getItem("atgipb-owned") || "[]").filter(c => PLATFORMS[c])); } catch (e) {}
+  function setOwnedPlats(set) {
+    ownedPlats = new Set(set);
+    try { localStorage.setItem("atgipb-owned", JSON.stringify([...ownedPlats])); } catch (e) {}
+    refreshOn();
+  }
+  function refreshOn() {
+    GAMES.forEach(g => {
+      const mine = ownedPlats.size ? platsOf(g).filter(c => ownedPlats.has(c)) : [];
+      g.on = mine.length ? mine : [g.p];
+    });
+  }
+  refreshOn();
 
   let played = new Set();
   try {
@@ -1053,6 +1125,15 @@
   }
 
   const state = { platforms: new Set(), query: "", hidePlayed: false };
+  // The platform to print on a card: one you're filtering by, else one you own.
+  const shownPlat = g => (state.platforms.size && platsOf(g).find(c => state.platforms.has(c))) || g.on[0];
+  const platHTML = g => {
+    const all = platsOf(g);
+    return '<span class="pdot"></span><span class="plat" title="' +
+      (all.length > 1 ? "Came out on " + all.map(c => PLATFORMS[c].label).join(", ") : PLATFORMS[g.p].label) + '">' +
+      PLATFORMS[shownPlat(g)].label + (all.length > 1 ? '<span class="plat-more"> +' + (all.length - 1) + "</span>" : "") + "</span>";
+  };
+  let shareReady = false; // the share panel's code runs further down
   let playedChangedHook = null; // set by the cloud-sync block once db is available
 
   let BIRTH_YEAR = 1983;
@@ -1106,11 +1187,10 @@
     const grid = sec.querySelector(".grid");
 
     games.forEach((g, rank) => {
-      const plat = PLATFORMS[g.p];
       const btn = document.createElement("button");
       btn.className = "card";
       btn.type = "button";
-      btn.style.setProperty("--pc", plat.color);
+      btn.style.setProperty("--pc", PLATFORMS[shownPlat(g)].color);
       btn.setAttribute("aria-pressed", played.has(g.id) ? "true" : "false");
       btn.innerHTML =
         (rank < 3 && (g.s != null || g.w != null) ? '<span class="rank px" aria-hidden="true">0' + (rank + 1) + '</span>' : "") +
@@ -1118,8 +1198,7 @@
         '<span class="body">' +
           '<span class="title"></span>' +
           (g.n ? '<span class="note"></span>' : "") +
-          '<span class="meta"><span class="mono">' + g.y + '</span>' +
-            '<span class="pdot"></span><span class="plat">' + plat.label + '</span>' +
+          '<span class="meta"><span class="mono">' + g.y + '</span>' + platHTML(g) +
             '<span class="sales mono">' + fmtSales(g.s) + '</span>' +
             '<span class="info" title="Open its page — how it plays, and its history">ⓘ</span></span>' +
         '</span>';
@@ -1143,7 +1222,7 @@
         if (playedChangedHook) playedChangedHook();
         if (state.hidePlayed) applyFilters(); else updateCounts();
       });
-      cardEls.set(g.id, { el: btn, g, rank, eraIdx: i });
+      cardEls.set(g.id, { el: btn, g, rank, eraIdx: i, shown: shownPlat(g) });
       grid.appendChild(btn);
     });
 
@@ -1203,7 +1282,7 @@
       const group = typeof entry === "string"
         ? { codes: [entry], label: PLATFORMS[entry].label }
         : entry;
-      const count = GAMES.filter(g => group.codes.includes(g.p)).length;
+      const count = GAMES.filter(g => isOnAny(g, new Set(group.codes))).length;
       if (!count) return;
       const chip = document.createElement("button");
       chip.className = "chip";
@@ -1248,6 +1327,12 @@
 
   document.getElementById("search").addEventListener("input", e => {
     state.query = e.target.value.trim().toLowerCase();
+    state.key = searchKey(state.query);
+    applyFilters();
+  });
+  document.getElementById("empty-all").addEventListener("click", () => {
+    state.platforms.clear();
+    refreshPlatChips();
     applyFilters();
   });
   document.getElementById("hide-played").addEventListener("change", e => {
@@ -1256,8 +1341,8 @@
   });
 
   function visible(g) {
-    if (state.platforms.size && !state.platforms.has(g.p)) return false;
-    if (state.query && !g.t.toLowerCase().includes(state.query)) return false;
+    if (state.platforms.size && !isOnAny(g, state.platforms)) return false;
+    if (state.query && !matchesQuery(g, state.key)) return false;
     if (state.hidePlayed && played.has(g.id)) return false;
     return true;
   }
@@ -1265,7 +1350,14 @@
   function applyFilters() {
     const searchActive = !!(state.query || state.platforms.size);
     let any = false;
-    cardEls.forEach(({ el, g, rank, eraIdx }) => {
+    cardEls.forEach(entry => {
+      const { el, g, rank, eraIdx } = entry;
+      const code = shownPlat(g);
+      if (code !== entry.shown) {
+        entry.shown = code;
+        el.style.setProperty("--pc", PLATFORMS[code].color);
+        el.querySelector(".plat").firstChild.nodeValue = PLATFORMS[code].label;
+      }
       const passes = visible(g);
       el.style.display =
         passes && (searchActive || rank < VISIBLE_PER_ERA || ERAS[eraIdx].expanded) ? "" : "none";
@@ -1286,6 +1378,15 @@
       }
     });
     document.getElementById("main").classList.toggle("no-results", !any);
+    // A search that only misses because of the platform filter should say so.
+    const elsewhere = (!any && state.query && state.platforms.size)
+      ? GAMES.filter(g => matchesQuery(g, state.key) && !(state.hidePlayed && played.has(g.id))).length : 0;
+    document.getElementById("empty-msg").textContent = elsewhere
+      ? "Nothing on the platforms you picked."
+      : state.query ? "No game by that name here." : "No games match. Clear the filters above to see everything.";
+    const anyPlat = document.getElementById("empty-all");
+    anyPlat.hidden = !elsewhere;
+    anyPlat.textContent = "Show " + elsewhere + (elsewhere === 1 ? " match" : " matches") + " on other platforms";
     document.getElementById("check-all-btn").hidden = !searchActive;
     updateCounts();
   }
@@ -1315,6 +1416,7 @@
     }
     updatePlatNudge();
     renderProfile();
+    if (shareReady) renderShare();
   }
 
   // ————— Player profile —————
@@ -1407,9 +1509,12 @@
     ["Platformers", /trover/i]
   ];
   const GENRE_FALLBACK = "Arcade & Action";
+  const GENRE_CODES = { PS: "Party & Sports", PZ: "Puzzle", RC: "Racing", RP: "RPGs", ST: "Strategy", SB: "Sim & Builder",
+    FT: "Fighting", AD: "Adventure & Horror", SH: "Shooters", PF: "Platformers", RL: "Roguelites", AS: "Action & Slashers", AA: "Arcade & Action" };
   GAMES.forEach(g => {
-    const rule = GENRE_OVERRIDES.find(([, re]) => re.test(g.t)) || GENRE_RULES.find(([, re]) => re.test(g.t));
-    g.genre = rule ? rule[0] : GENRE_FALLBACK;
+    // k: genre set in the data. Older entries are sorted by title instead.
+    const rule = g.k ? null : GENRE_OVERRIDES.find(([, re]) => re.test(g.t)) || GENRE_RULES.find(([, re]) => re.test(g.t));
+    g.genre = GENRE_CODES[g.k] || (rule ? rule[0] : GENRE_FALLBACK);
   });
 
   const GENRE_NOUN = {
@@ -1430,7 +1535,7 @@
   // Badge helpers: count by title regex, genre bucket, platform code, year filter.
   const cRe = (gs, re) => gs.filter(g => re.test(g.t)).length;
   const cGenre = (gs, genre) => gs.filter(g => g.genre === genre).length;
-  const cPlat = (gs, codes) => gs.filter(g => codes.includes(g.p)).length;
+  const cPlat = (gs, codes) => gs.filter(g => g.on.some(c => codes.includes(c))).length;
   const cYear = (gs, fn) => gs.filter(g => fn(g.y)).length;
   const INDIE_RE = /stardew|hollow knight|celeste|undertale|hades|terraria|binding of isaac|spire|balatro|cuphead|shovel|dead cells|limbo|braid|firewatch|goose|inscryption|meat boy|bastion|gungeon|darkest|vampire surviv|fez|noita|baba|papers, please|stanley|superhot|owlboy|axiom|blasphemous|hotline|tunic|animal well|obra dinn|witness|ori and|hyper light|to the moon|world of goo|loop hero|dome keeper|stacklands|rimworld|outer wilds|gris\b|katana zero|pizza tower|deltarune|the long dark|kenshi/i;
   const ROGUE_RE = /binding of isaac|slay the spire|gungeon|hades|dead cells|risk of rain|darkest dungeon|necrodancer|loop hero|noita|vampire survivors|monster train|curse of the dead gods|ftl|cobalt core|undermine|wizard of legend|ember knights|ravenswatch|ball x pit/i;
@@ -1523,7 +1628,7 @@
     ["🕹️", "Still Playing", "Play 5 games from 2023 on", gs => cYear(gs, y => y >= 2023) >= 5],
     ["🏛️", "Day One", "Play 3 games from 1983–1987", gs => gs.filter(g => g.era === 0).length >= 3],
     ["📚", "The Historian", "Play games from 8 of 9 eras", gs => new Set(gs.map(g => g.era)).size >= 8],
-    ["🌈", "Platform Agnostic", "Play on 10 different platforms", gs => new Set(gs.map(g => g.p)).size >= 10],
+    ["🌈", "Platform Agnostic", "Play on 10 different platforms", gs => new Set(gs.flatMap(g => g.on)).size >= 10],
     // — Milestones —
     ["🌱", "Press Start", "Check your first game", gs => gs.length >= 1],
     ["💿", "Century Club", "Play 100 games", gs => gs.length >= 100],
@@ -1542,79 +1647,85 @@
   GAMES.forEach(g => { LISTED_BY_YEAR[g.y] = (LISTED_BY_YEAR[g.y] || 0) + 1; });
 
   // ————— Psyche: player psychology from what they chose to play —————
-  // Twelve clusters, each a knot of related emotions and the traits the
+  // Thirteen clusters, each a knot of related emotions and the traits the
   // cluster's games demand. Every game gets a weighted vector (genre baseline
   // plus curated title rules); a player's psyche is their average vector
   // measured against the whole list's average, so it reads as a lean, not an
   // echo of whatever the list has most of.
   const CLUSTERS = {
-    GRIT:     { name: "GRIT",     emoji: "🔥", adj: "Undaunted",   noun: "Trialborn",
+    GRIT:     { name: "GRIT", plain: "tough games and hard-won wins",     emoji: "🔥", adj: "Undaunted",   noun: "Trialborn",
       emotions: ["triumph", "flow", "defiance", "hard-won relief"],
       traits: ["persistence", "frustration tolerance", "humility before failure"],
       blurb: "You pick fights you might lose. The games you love withhold their approval until it's earned, and you keep coming back for the exact moment a wall becomes a door.",
       sec: "a stubborn streak that treats failure as information",
       shadow: "You rarely play just to suffer — difficulty for its own sake doesn't tempt you." },
-    MIND:     { name: "MIND",     emoji: "🧠", adj: "Calculating", noun: "Tactician",
+    MIND:     { name: "MIND", plain: "puzzles, tactics and planning ahead",     emoji: "🧠", adj: "Calculating", noun: "Tactician",
       emotions: ["clarity", "the aha moment", "quiet control", "foresight"],
       traits: ["planning", "pattern recognition", "systems thinking"],
       blurb: "You play to out-think, not out-react. Give you a system with rules and you'll quietly take it apart, turn it over, and hand it back solved.",
       sec: "a planner's calm that shows up three turns before it's needed",
       shadow: "Pure planning games leave you cold — you'd rather feel it than chart it." },
-    ORDER:    { name: "ORDER",    emoji: "🏗️", adj: "Methodical",  noun: "Architect",
+    ORDER:    { name: "ORDER", plain: "running systems: cities, factories, empires",    emoji: "🏗️", adj: "Methodical",  noun: "Architect",
       emotions: ["satisfaction", "calm", "pride of making", "tidiness"],
       traits: ["optimization", "long-horizon thinking", "craftsmanship"],
       blurb: "You leave every world tidier than you found it. Broken economies, tangled factories, empty lots — you see the finished version and can't rest until it exists.",
       sec: "a builder's itch that turns chaos into throughput",
       shadow: "You build little for its own sake — a world has to move you before you'll reorganize it." },
-    WONDER:   { name: "WONDER",   emoji: "🌌", adj: "Wandering",   noun: "Cartographer",
+    CREATE:   { name: "CREATION", plain: "designing, decorating and making things your own", emoji: "🎨", adj: "Inventive",   noun: "Maker",
+      emotions: ["inspiration", "self-expression", "pride in the result", "play"],
+      traits: ["imagination", "an eye for detail", "ease with a blank page"],
+      blurb: "Give you an empty lot and you'll disappear for hours. The game is the toolbox; the house, the park or the level you made with it is what you remember.",
+      sec: "a maker's urge to leave something of your own behind",
+      shadow: "Blank canvases don't call to you — you'd rather play the level than build it." },
+    WONDER:   { name: "WONDER", plain: "exploring and discovery",   emoji: "🌌", adj: "Wandering",   noun: "Cartographer",
       emotions: ["awe", "curiosity", "mystery", "feeling small in the best way"],
       traits: ["curiosity", "self-direction", "comfort with being lost"],
       blurb: "The map's edge is the point. You play for the moment a place admits it's bigger than you thought.",
       sec: "a compass needle that always finds the unexplored corner",
       shadow: "Aimless wandering isn't your mode — you like your mysteries with momentum." },
-    HEART:    { name: "HEART",    emoji: "💔", adj: "Soulful",     noun: "Storykeeper",
+    HEART:    { name: "HEART", plain: "stories that make you feel something",    emoji: "💔", adj: "Soulful",     noun: "Storykeeper",
       emotions: ["catharsis", "melancholy", "tenderness", "connection"],
       traits: ["empathy", "attention", "willingness to sit with sadness"],
       blurb: "You let games hurt you on purpose. Story isn't decoration to you; it's the cargo — and you'll carry a character's grief around for weeks.",
       sec: "an open door where other players keep armor",
       shadow: "You don't often play to be moved — feelings are a bonus, not the mission." },
-    RIVALRY:  { name: "RIVALRY",  emoji: "⚔️", adj: "Sharpened",   noun: "Gladiator",
+    RIVALRY:  { name: "RIVALRY", plain: "competing against other players",  emoji: "⚔️", adj: "Sharpened",   noun: "Gladiator",
       emotions: ["adrenaline", "vindication", "respect for rivals", "composure"],
       traits: ["composure under pressure", "reading opponents", "a short memory for losses"],
       blurb: "You want a worthy opponent more than a win. The scoreboard is just how the conversation is kept — and you remember every rival who made you better.",
       sec: "a competitor's pulse that steadies exactly when it matters",
       shadow: "Ranked ladders hold little pull — you'd rather master the game than the lobby." },
-    KINSHIP:  { name: "KINSHIP",  emoji: "🎪", adj: "Convivial",   noun: "Ringleader",
+    KINSHIP:  { name: "KINSHIP", plain: "playing together with friends and family",  emoji: "🎪", adj: "Convivial",   noun: "Ringleader",
       emotions: ["laughter", "belonging", "shared chaos", "in-jokes"],
       traits: ["coordination", "communication", "reading the room"],
       blurb: "Games are your table, not your cave. The nights you remember are the ones with four controllers, one shared screen, and somebody screaming about a blue shell.",
       sec: "a host's instinct for making chaos feel like belonging",
       shadow: "You mostly play alone — multiplayer is an occasion, not a habit." },
-    RUSH:     { name: "RUSH",     emoji: "⚡", adj: "Kinetic",     noun: "Daredevil",
+    RUSH:     { name: "RUSH", plain: "speed, reflexes and action",     emoji: "⚡", adj: "Kinetic",     noun: "Daredevil",
       emotions: ["exhilaration", "power", "momentum", "abandon"],
       traits: ["reflexes", "decisiveness", "nerve"],
       blurb: "You play at the speed of your own heartbeat. Momentum, muzzle flash, a corner taken flat-out — you trust your hands, and they've earned it.",
       sec: "a throttle that only knows one direction",
       shadow: "Twitch alone doesn't hook you — speed needs a reason." },
-    NERVE:    { name: "NERVE",    emoji: "🕯️", adj: "Unflinching", noun: "Lanternbearer",
+    NERVE:    { name: "NERVE", plain: "horror and tension",    emoji: "🕯️", adj: "Unflinching", noun: "Lanternbearer",
       emotions: ["dread", "tension", "relief", "morbid curiosity"],
       traits: ["courage", "stress regulation", "trust in preparation"],
       blurb: "You walk toward the sound. Fear, for you, is a controlled substance — measured out in dark hallways and held breath, then released as the purest relief in games.",
       sec: "a steady hand that reaches for the door anyway",
       shadow: "Horror rarely makes your list — you prefer your dread metaphorical." },
-    HOARD:    { name: "HOARD",    emoji: "💎", adj: "Devoted",     noun: "Curator",
+    HOARD:    { name: "HOARD", plain: "collecting and completing",    emoji: "💎", adj: "Devoted",     noun: "Curator",
       emotions: ["anticipation", "completeness", "stewardship", "the last missing piece"],
       traits: ["thoroughness", "memory", "follow-through"],
       blurb: "One more entry, one more shiny, one more percent. You play like an archivist of your own joy — the set complete, the checklist clean, nothing left behind.",
       sec: "a curator's patience for the last missing piece",
       shadow: "Completion doesn't own you — you take what a game offers and leave the rest." },
-    HEARTH:   { name: "COZY",     emoji: "🌱", adj: "Gentle",      noun: "Caretaker",
+    HEARTH:   { name: "COZY", plain: "gentle, low-pressure comfort",     emoji: "🌱", adj: "Gentle",      noun: "Caretaker",
       emotions: ["comfort", "warmth", "safety", "small kindnesses"],
       traits: ["patience", "care", "contentment"],
       blurb: "You've built a small warm room inside your hobby. Some people play to conquer; you play the way other people keep a garden — daily, gently, and for its own sake.",
       sec: "a caretaker's rhythm that turns routine into ritual",
       shadow: "Cozy isn't your resting state — you relax by doing, not dwelling." },
-    MISCHIEF: { name: "MISCHIEF", emoji: "🃏", adj: "Impish",      noun: "Jester",
+    MISCHIEF: { name: "MISCHIEF", plain: "chaos, pranks and silly physics", emoji: "🃏", adj: "Impish",      noun: "Jester",
       emotions: ["mischief", "surprise", "absurdity", "delight"],
       traits: ["playfulness", "improvisation", "comic timing"],
       blurb: "You read the rules mostly to find the gaps. Physics engines fear you, geese answer to you, and every sandbox eventually files a complaint.",
@@ -1629,7 +1740,7 @@
     "RPGs":               { HEART: 0.5, WONDER: 0.5, HOARD: 0.3 },
     "Strategy":           { MIND: 1.0, ORDER: 0.3 },
     "Puzzle":             { MIND: 1.0 },
-    "Sim & Builder":      { ORDER: 0.8, HEARTH: 0.25 },
+    "Sim & Builder":      { ORDER: 0.7, CREATE: 0.25, HEARTH: 0.2 },
     "Party & Sports":     { KINSHIP: 1.0, RIVALRY: 0.3 },
     "Racing":             { RUSH: 0.8, RIVALRY: 0.4 },
     "Fighting":           { RIVALRY: 1.0, GRIT: 0.3 },
@@ -1656,9 +1767,13 @@
     [/last of us|dying light|dead rising|left 4 dead|killing floor|metro 2033|metro: last light|metro exodus|s\.t\.a\.l\.k\.e\.r|doom 3|system shock|bioshock( 2)?$|^prey|hellblade|\bgtfo\b|barotrauma|zomboid|7 days to die|dayz|green hell|arizona sunshine|inscryption|^limbo$|^inside$|state of decay|walking dead: season/i, { NERVE: 0.6 }],
     [/disco elysium|to the moon|undertale|omori|oneshot|night in the woods|gone home|edith finch|firewatch|kentucky route|last of us|life is strange|walking dead|heavy rain|detroit|nier|norco|citizen sleeper|lisa: the|slay the princess|dispatch|her story|immortality|telling lies|planescape|chrono trigger|chrono cross|deltarune|spiritfarer|red dead|heaven's vault|eastward|celeste|hades\b|gris\b|sea of stars|xenogears|earthbound|mother 3|final fantasy vii|persona/i, { HEART: 1.0 }],
     [/minecraft|terraria|factorio|satisfactory|dyson sphere|rimworld|dwarf fortress|cities|simcity|rollercoaster|zoo tycoon|prison architect|oxygen not|timberborn|banished|\bfoundation\b|going medieval|kingdoms and castles|theme park|theme hospital|house flipper|powerwash|pc building|supermarket sim|astroneer|scrap mechanic|besiege|kerbal|core keeper|\braft\b|the forest|7 days|project zomboid|ark: survival|green hell|craftopia|palworld|enshrouded|mario maker/i, { ORDER: 1.0 }],
-    [/goat simulator|untitled goose|garry's mod|worms|totally accurate|human: fall flat|trombone champ|warioware|wario ware|katamari|frogger|^snake$|octodad|surgeon|muck|crab game|goat|simpsons hit|earthworm jim|toejam|conker|banjo|psychonauts|the sims\b|sims 2|sims 3|sims 4/i, { MISCHIEF: 0.9 }],
+    [/goat simulator|untitled goose|garry's mod|\bworms\b|totally accurate|human: fall flat|trombone champ|warioware|wario ware|katamari|octodad|surgeon sim|\bmuck\b|crab game|simpsons: hit|conker|raving rabbids|destroy all humans|postal 2|happy wheels|neighbours from hell|gang beasts|baldi's basics/i, { MISCHIEF: 0.9 }],
+    // Making something of your own: the whole point of these, and a big part of those.
+    [/^the sims|^mysims|the urbz|inzoi|mario paint|mario maker|littlebigplanet|^dreams$|planet coaster|planet zoo|rollercoaster tycoon|townscaper|tiny glade|dragon quest builders|lego (worlds|creator|fortnite|bricktales)|lego builder|game builder garage|art academy|style savvy|imagine: fashion|fashion designer|infinity nikki|passpartout|chicory|house flipper|happy home designer|second life|modnation|roblox|scrap mechanic|besiege|garry's mod/i, { CREATE: 1.4 }],
+    [/minecraft(?!: story| dungeons| legends)|terraria|animal crossing|spore|townsmen|homescapes|gardenscapes|disney dreamlight|hello kitty island|tomodachi|kerbal|simcity|cities: skylines|cities xl|zoo tycoon|theme park|jurassic world evolution|two point|the movies|starbound|dwarf fortress|transport tycoon|openttd|nintendo labo/i, { CREATE: 0.8 }],
+    [/stardew|harvest moon|no man's sky|valheim|enshrouded|palworld|core keeper|unpacking|de blob/i, { CREATE: 0.35 }],
     [/^portal( 2)?$|talos|antichamber|superliminal|baba is you|obra dinn|golden idol|sennaar|manifold|the room|myst/i, { MIND: 1.0, WONDER: 0.4 }],
-    [/monkey island|grim fandango|day of the tentacle|sam & max|space quest|king's quest|full throttle|\bloom\b|maniac mansion|frog detective/i, { MISCHIEF: 0.6, HEART: 0.3, MIND: 0.3 }],
+    [/monkey island|grim fandango|day of the tentacle|sam & max|space quest|king's quest|full throttle|\bloom\b|maniac mansion|frog detective|zak mckracken|discworld|toonstruck|deponia|leisure suit/i, { MISCHIEF: 0.3, HEART: 0.2, MIND: 0.7 }],
     [/papers, please|this war of mine|frostpunk|60 parsecs|gods will be watching|beholder/i, { HEART: 0.8, MIND: 0.4 }],
     [/diablo|path of exile|torchlight|grim dawn|borderlands|^destiny|loot|deep rock galactic: survivor/i, { HOARD: 0.9, RUSH: 0.3 }],
     [/mario kart|diddy kong racing|crash team racing/i, { KINSHIP: 0.6 }],
@@ -1672,7 +1787,18 @@
     [/gran turismo|forza motorsport|flight simulator|kerbal/i, { MIND: 0.4, ORDER: 0.3 }],
     [/wario land|mario party|1-2-switch|nintendo land|switch sports|kinect/i, { MISCHIEF: 0.3 }],
     [/skyrim|oblivion|morrowind|daggerfall|witcher|baldur|elden ring|dragon age|mass effect|kotor|fallout|red dead|kingdom come|cyberpunk|starfield|dragon quest|final fantasy/i, { WONDER: 0.5 }],
-    [/half-life|bioshock|deus ex|dishonored|prey\b|system shock|thief(?!'s)|^control$|soma/i, { MIND: 0.5, WONDER: 0.4 }]
+    [/half-life|bioshock|deus ex|dishonored|prey\b|system shock|thief(?!'s)|^control$|soma/i, { MIND: 0.5, WONDER: 0.4 }],
+    [/^fifa|\bfifa\b|ea sports|pro evolution|efootball|madden|\bnba (2k|live|street)|\bncaa\b|\bnhl\b|\bufc\b|fight night|smackdown|\bwwe\b|\bwwf\b|valorant|brawl stars|^smite$|paladins|mobile legends|free fire|pubg mobile|call of duty: mobile|newerth|for honor|pok[eé]mon unite|teamfight|wild rift|naraka|injustice/i, { RIVALRY: 1.0 }],
+    [/fatal frame|^siren$|haunting ground|rule of rose|^p\.t\.$|slender|^scp|bendy and|poppy playtime|alone in the dark|call of cthulhu|layers of fear|^observer$|^the medium$|dark pictures|^the quarry$|evil within|condemned|f\.e\.a\.r|cold fear|^obscure$|^the thing$|friday the 13th|among the sleep|callisto protocol|zombiu|enemy zero|^manhunt/i, { NERVE: 1.2 }],
+    [/dead island|back 4 blood|world war z|hello neighbor|days gone|aliens: colonial|the darkness|deadly premonition|still life|black mirror|plague tale|^vampyr$|sinking city|i am alive|black mesa/i, { NERVE: 0.6 }],
+    [/indigo prophecy|two souls|valiant hearts|plague tale|syberia|tell me why|papo & yo|unfinished swan|never alone|sea of solitude|concrete genie|dear esther|gone to the rapture|clannad|katawa|fate\/stay|steins;gate|longest journey|^nier|gravity rush|game of thrones|whispered world/i, { HEART: 0.8 }],
+    [/harry potter|hogwarts/i, { WONDER: 0.8, HEART: 0.2 }],
+    [/^(the )?lego (star wars|batman|harry|indiana|marvel|pirates|lord|the|jurassic|dc|dimensions|city|horizon|movie|ninjago)/i, { KINSHIP: 0.7, HOARD: 0.4, MISCHIEF: 0.3 }],
+    [/sherlock holmes|broken sword|^runaway|black mirror|still life|post mortem|samorost|botanicula|^creaks$|chuchel|ace attorney|gabriel knight|^the dig$|neverhood|fate of atlantis|beneath a steel|blade runner|hotel dusk|detective pikachu|l\.a\. noire/i, { MIND: 0.7 }],
+    [/^anno |the settlers|tropico|cossacks|railroads|transport tycoon|openttd|truck simulator|hearts of iron|^victoria|^zeus:|^caesar|jurassic world evolution|two point|planet zoo|evil genius|startopia|hay day|farmville|game dev tycoon|simearth|simant|simfarm|^populous|football manager|championship manager|surviving mars/i, { ORDER: 0.8 }],
+    [/skylanders|disney infinity|lego dimensions|crash bandicoot|spyro|ratchet|yu-gi|fate\/grand|honkai|genshin|arknights|wuthering|zenless/i, { HOARD: 0.6 }],
+    [/hay day|farmville|hello kitty island|disney dreamlight|homescapes|gardenscapes|unravel|harvest moon|truck simulator/i, { HEARTH: 0.8 }],
+    [/singstar|^buzz!|rock band|kinect|eyetoy|that's you|hidden agenda/i, { KINSHIP: 0.7 }]
   ];
 
   // Precompute each game's normalized psyche vector, plus the list baseline.
@@ -1773,7 +1899,7 @@
   const TONE = { GRIT: "fierce", RIVALRY: "fierce", RUSH: "fierce", NERVE: "fierce",
     MIND: "thoughtful", ORDER: "thoughtful", HOARD: "thoughtful",
     HEART: "warm", KINSHIP: "warm", HEARTH: "warm",
-    WONDER: "wild", MISCHIEF: "wild" };
+    WONDER: "wild", MISCHIEF: "wild", CREATE: "wild" };
   const PAIR_TITLES = {
     GRIT:     { fierce: "The Wall-Breaker", thoughtful: "The Patient Blade", warm: "The Gentle Veteran", wild: "The Wandering Trialborn" },
     MIND:     { fierce: "The Battle Mathematician", thoughtful: "The Grand Schemer", warm: "The Kindly Mastermind", wild: "The Riddle Chaser" },
@@ -1783,9 +1909,10 @@
     RIVALRY:  { fierce: "The Apex Duelist", thoughtful: "The Cold Reader", warm: "The Friendly Menace", wild: "The Showboat" },
     KINSHIP:  { fierce: "The Party Warlord", thoughtful: "The Table Captain", warm: "The Campfire Keeper", wild: "The Chaos Host" },
     RUSH:     { fierce: "The Redline Demon", thoughtful: "The Precision Missile", warm: "The Joyrider", wild: "The Blur" },
-    NERVE:    { fierce: "The Doorkicker", thoughtful: "The Candlelit Scholar", warm: "The Flashlight Friend", wild: "The Grinning Ghosthunter" },
+    NERVE:    { fierce: "The Doorkicker", thoughtful: "The Candlelit Scholar", warm: "The Séance Host", wild: "The Grinning Ghosthunter" },
     HOARD:    { fierce: "The Conquering Completionist", thoughtful: "The Grand Archivist", warm: "The Shiny Keeper", wild: "The Magpie" },
     HEARTH:   { fierce: "The Armored Gardener", thoughtful: "The Tidy Homesteader", warm: "The Innkeeper", wild: "The Free-Range Villager" },
+    CREATE:   { fierce: "The Daring Designer", thoughtful: "The Set Designer", warm: "The Interior Dreamer", wild: "The Sandbox Visionary" },
     MISCHIEF: { fierce: "The Menace", thoughtful: "The Calculated Clown", warm: "The Party Goblin", wild: "The Unlicensed Goose" }
   };
   const FROMSOFT_RE = /dark souls|demon's souls|bloodborne|sekiro|elden ring|nioh|lies of p/i;
@@ -1796,6 +1923,7 @@
     ["MIND",     g => cRe(g, /warcraft: orcs|warcraft ii|warcraft iii|starcraft/i) >= 3, "The Macro Mind"],
     ["KINSHIP",  g => cRe(g, /mario party/i) >= 4, "The Blue-Shell Diplomat"],
     ["ORDER",    g => cRe(g, /factorio|satisfactory|dyson sphere/i) >= 2, "The Throughput Monk"],
+    ["CREATE",   g => cRe(g, /^the sims/i) >= 3, "The Dream-Home Architect"],
     ["RUSH",     g => cRe(g, /doom|quake/i) >= 4, "The Hellsprinter"],
     ["HEART",    g => cRe(g, /to the moon|undertale|omori|celeste|gris\b|spiritfarer|deltarune/i) >= 4, "The Glass-Heart Keeper"],
     ["NERVE",    g => cRe(g, /phasmophobia|lethal company|content warning|devour|gtfo|barotrauma/i) >= 3, "The Flashlight Friend"],
@@ -1836,10 +1964,12 @@
     const gs = GAMES.filter(g => played.has(g.id));
     const byPlat = {}, byYear = {}, byGenre = {};
     gs.forEach(g => {
-      byPlat[g.p] = (byPlat[g.p] || 0) + 1;
+      // Owned it on more than one of its platforms? Split it evenly.
+      g.on.forEach(c => { byPlat[c] = (byPlat[c] || 0) + 1 / g.on.length; });
       byYear[g.y] = (byYear[g.y] || 0) + 1;
       byGenre[g.genre] = (byGenre[g.genre] || 0) + 1;
     });
+    Object.keys(byPlat).forEach(c => { byPlat[c] = Math.max(1, Math.round(byPlat[c])); });
     const years = gs.map(g => g.y);
     // "Deepest year": highest share of that year's list played (min 5 listed).
     let deepest = null;
@@ -1857,7 +1987,8 @@
 
     let archetype = "PRESS START", desc = "";
     if (gs.length) {
-      const fam = codes => codes.reduce((s, c) => s + (byPlat[c] || 0), 0) / gs.length;
+      const platSum = Object.values(byPlat).reduce((a, b) => a + b, 0);
+      const fam = codes => codes.reduce((s, c) => s + (byPlat[c] || 0), 0) / platSum;
       const families = [
         ["PC", fam(["AP2", "IBM", "OS2", "PC1", "PC2"])],
         ["Nintendo", fam(["NES", "SNES", "GB", "GBC", "GBA", "N64", "GCN", "NDS", "WII", "WIIU", "3DS", "NSW"])],
@@ -1930,11 +2061,11 @@
         parts.push('<text x="' + cx + '" y="' + (base + 24) + '" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono, monospace">' + y + '</text>');
         if (y >= BIRTH_YEAR) parts.push('<text x="' + cx + '" y="' + (base + 34) + '" text-anchor="middle" font-size="8.5" fill="var(--muted)" opacity="0.7" font-family="IBM Plex Mono, monospace">age ' + (y - BIRTH_YEAR) + '</text>');
       }
-      const games = p.gs.filter(g => g.y === y).sort((a, b) => a.p.localeCompare(b.p) || a.t.localeCompare(b.t));
+      const games = p.gs.filter(g => g.y === y).sort((a, b) => a.on[0].localeCompare(b.on[0]) || a.t.localeCompare(b.t));
       games.slice(0, cap).forEach((g, i2) => {
         const cy = base - i2 * rowH;
-        parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + dotR + '" fill="' + PLATFORMS[g.p].color + '"><title>' +
-          g.t.replace(/&/g, "&amp;").replace(/</g, "&lt;") + " (" + g.y + " · " + PLATFORMS[g.p].label + ")</title></circle>");
+        parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + dotR + '" fill="' + PLATFORMS[g.on[0]].color + '"><title>' +
+          g.t.replace(/&/g, "&amp;").replace(/</g, "&lt;") + " (" + g.y + " · " + PLATFORMS[g.on[0]].label + ")</title></circle>");
       });
       if (games.length > cap) {
         parts.push('<text x="' + cx + '" y="' + (base - cap * rowH - 4) + '" text-anchor="middle" font-size="9" fill="var(--muted)" font-family="IBM Plex Mono, monospace">+' + (games.length - cap) + '</text>');
@@ -1993,6 +2124,7 @@
       descEl.className = "pcard-desc pcard-empty";
       detail.hidden = true;
       document.getElementById("card-btn").hidden = true;
+      document.getElementById("card-share-btn").hidden = true;
       document.getElementById("gif-btn").hidden = true;
       return;
     }
@@ -2000,6 +2132,7 @@
     descEl.textContent = p.desc;
     detail.hidden = false;
     document.getElementById("card-btn").hidden = false;
+    document.getElementById("card-share-btn").hidden = false;
     document.getElementById("gif-btn").hidden = false;
 
     const stats = document.getElementById("pcard-stats");
@@ -2021,6 +2154,10 @@
     renderPsyche();
     barRows(document.getElementById("pcard-plat"),
       Object.entries(p.byPlat).sort((a, b) => b[1] - a[1]).slice(0, 7), n, true);
+    document.getElementById("plat-owned-note").textContent = ownedPlats.size
+      ? "Counted on the " + ownedPlats.size + " platform" + (ownedPlats.size === 1 ? "" : "s") + " you said you owned."
+      : "Most games came out on several platforms. Tell us yours and they\u2019ll count there.";
+    document.getElementById("plat-owned-btn").textContent = ownedPlats.size ? "Change" : "Pick your platforms";
     // Emotional palette: the leading emotion of each top psyche cluster,
     // scaled by how far that cluster leans above the list average.
     const emoEl = document.getElementById("pcard-emotions");
@@ -2035,7 +2172,7 @@
           Math.max(0, Math.round(100 * lastPsyche.R[key] / maxR)) + '%"></span></span><span class="cnt mono">' +
           pointsText(lastPsyche, key) + '</span>';
         row.querySelector(".lbl").textContent = CLUSTERS[key].emoji + " " + CLUSTERS[key].emotions[0];
-        row.title = CLUSTERS[key].name + " — " + CLUSTERS[key].emotions.join(", ") + " · " +
+        row.title = CLUSTERS[key].name + " (" + CLUSTERS[key].plain + ") — " + CLUSTERS[key].emotions.join(", ") + " · " +
           shareText(lastPsyche, key) + ", " + avgText(key);
         emoEl.appendChild(row);
       });
@@ -2079,7 +2216,7 @@
     });
   }
 
-  // The psyche panel: radar of all twelve clusters vs the list average, a
+  // The psyche panel: radar of all thirteen clusters vs the list average, a
   // generated portrait, and the top clusters with their emotions, the traits
   // their games demand, and the played games that prove it.
   let lastPsyche = null;
@@ -2214,7 +2351,7 @@
       const a = (Math.PI * 2 * i) / CKEYS.length - Math.PI / 2;
       return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
     };
-    const parts = ['<svg width="' + S + '" height="' + S + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Radar of your twelve taste traits against the list average">'];
+    const parts = ['<svg width="' + S + '" height="' + S + '" viewBox="0 0 ' + S + ' ' + S + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Radar of your thirteen taste traits against the list average">'];
     [0.5, 1.0, 1.5].forEach(ring => {
       const pts = CKEYS.map((k, i) => pt(i, (ring / 1.9) * rMax).join(",")).join(" ");
       parts.push('<polygon points="' + pts + '" fill="none" stroke="var(--line)" stroke-width="1"' +
@@ -2224,7 +2361,7 @@
       const [x, y] = pt(i, rMax);
       parts.push('<line x1="' + cx + '" y1="' + cy + '" x2="' + x + '" y2="' + y + '" stroke="var(--line)" stroke-width="0.5" opacity="0.6"/>');
       const [lx, ly] = pt(i, rMax + 16);
-      parts.push('<text x="' + lx + '" y="' + (ly + 3) + '" text-anchor="middle" font-size="7.5" letter-spacing="0.5" fill="var(--muted)" font-family="IBM Plex Mono, monospace">' + CLUSTERS[k].name + '</text>');
+      parts.push('<text style="cursor:help" x="' + lx + '" y="' + (ly + 3) + '" text-anchor="middle" font-size="7.5" letter-spacing="0.5" fill="var(--muted)" font-family="IBM Plex Mono, monospace">' + CLUSTERS[k].name + '<title>' + CLUSTERS[k].name + ": " + CLUSTERS[k].plain + '</title></text>');
     });
     if (ghostR) {
       const gpoly = CKEYS.map((k, i) => {
@@ -2243,7 +2380,7 @@
       const [x, y] = pt(i, (r / 1.9) * rMax);
       parts.push('<circle cx="' + x + '" cy="' + y + '" r="2.5" fill="var(--gold-strong)"><title>' + CLUSTERS[k].name + ": " + shareText(psy, k) + " (" + avgText(k) + ")</title></circle>");
     });
-    parts.push('<text x="' + cx + '" y="' + (cy + 3) + '" text-anchor="middle" font-size="7" fill="var(--muted)" opacity="0.8" font-family="IBM Plex Mono, monospace">LIST AVG = dashed</text>');
+    parts.push('<text x="' + cx + '" y="' + (S - 4) + '" text-anchor="middle" font-size="7.5" fill="var(--muted)" font-family="IBM Plex Mono, monospace">dashed ring = list average</text>');
     parts.push("</svg>");
     return parts.join("");
   }
@@ -2318,13 +2455,14 @@
         .sort((a, b) => (hoursMode && canHours) ? ((hoursMap[b.id] || 0) - (hoursMap[a.id] || 0)) : (b.psy[key] - a.psy[key]) || ((b.s ?? -1) - (a.s ?? -1)));
       const d = document.createElement("div");
       d.className = "psy-cluster";
-      d.innerHTML = '<div class="pc-name"></div>' +
+      d.innerHTML = '<div class="pc-name"></div><div class="pc-what"></div>' +
         '<div class="pc-line"><b>Feels like:</b> <span class="e"></span></div>' +
-        '<div class="pc-line"><b>Beating them takes:</b> <span class="t"></span></div>' +
+        '<div class="pc-line"><b>What it takes:</b> <span class="t"></span></div>' +
         '<div class="pc-line"><b>Evidence:</b> <span class="g"></span></div>';
       const nameEl = d.querySelector(".pc-name");
       nameEl.appendChild(pixelImg(c.emoji, 18));
       nameEl.appendChild(document.createTextNode(" " + c.name + " · " + shareText(view, key) + " · " + avgText(key)));
+      d.querySelector(".pc-what").textContent = c.plain[0].toUpperCase() + c.plain.slice(1) + ".";
       d.querySelector(".e").textContent = c.emotions.join(" · ");
       d.querySelector(".t").textContent = c.traits.join(", ");
       d.querySelector(".g").textContent = evidence.slice(0, 3).map(g => g.t).join(", ") +
@@ -2524,17 +2662,17 @@
     for (let i = 0; i < years; i++) {
       const y = 1972 + i, cnt = p.byYear[y] || 0;
       if (cnt) {
-        const games = p.gs.filter(g => g.y === y).sort((a, b) => a.p.localeCompare(b.p));
+        const games = p.gs.filter(g => g.y === y).sort((a, b) => a.on[0].localeCompare(b.on[0]));
         let cursor = ty + th;
         if (unit >= 4) {
           games.forEach(g => {
             cursor -= unit;
-            c.fillStyle = PLATFORMS[g.p].color;
+            c.fillStyle = PLATFORMS[g.on[0]].color;
             c.fillRect(tx + i * colW + 2, cursor + 0.5, colW - 4, Math.max(1, unit - 1));
           });
         } else {
           const byPlat = {};
-          games.forEach(g => { byPlat[g.p] = (byPlat[g.p] || 0) + 1; });
+          games.forEach(g => { byPlat[g.on[0]] = (byPlat[g.on[0]] || 0) + 1; });
           Object.keys(byPlat).sort().forEach(k => {
             const h = byPlat[k] * unit;
             cursor -= h;
@@ -2569,7 +2707,8 @@
       c.font = '600 15px "IBM Plex Sans", sans-serif';
     });
     if (lastPsyche && lastPsyche.n >= 10) {
-      const top = lastPsyche.ranked.slice(0, 5);
+      // Only traits at or above the list average: a below-average bar reads as a strength.
+      const top = lastPsyche.ranked.slice(0, 5).filter(k => !/^[\u2212-]/.test(pointsText(lastPsyche, k)));
       const maxR = Math.max(1, ...top.map(k => lastPsyche.R[k]));
       top.forEach((key, i) => {
         const y = rowY + i * rowH2;
@@ -2730,8 +2869,7 @@
     const span = years.length ? Math.max(...years) - Math.min(...years) + 1 : 0;
     const byYear = {};
     pg.forEach(g => { if (g.y) (byYear[g.y] = byYear[g.y] || []).push(g); });
-    const platCount = {};
-    pg.forEach(g => { platCount[g.p] = (platCount[g.p] || 0) + 1; });
+    const platCount = lastProfile.byPlat;
     const topPlats = Object.entries(platCount).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const earned = lastProfile.badges;
     const eraSnaps = eraPsycheSnaps(pg);
@@ -2787,7 +2925,7 @@
           drops.push({
             x: X0 + (y - TY0) * colW + 1,
             yLand: 545 - (i + 1) * unit,
-            col: (PLATFORMS[g.p] && PLATFORMS[g.p].color) || "#E5B84B",
+            col: PLATFORMS[g.on[0]].color,
             t0: Math.floor(sIdx++ / SPAWN),
             t: g.t
           });
@@ -3261,15 +3399,20 @@
     try { localStorage.setItem("atgipb-onboarded", "1"); } catch (e) {}
   }
   let obBuilt = false;
+  const obSel = new Set();
   function openPlatformPicker() {
+    obSel.clear();
+    (ownedPlats.size ? ownedPlats : state.platforms).forEach(c => obSel.add(c));
+    document.querySelectorAll("#ob-plats .chip").forEach(chip =>
+      chip.setAttribute("aria-pressed", obSel.has(chip.dataset.code) ? "true" : "false"));
     if (!obBuilt) {
       obBuilt = true;
       const wrap = document.getElementById("ob-plats");
-      const obSel = new Set(state.platforms);
       Object.entries(PLATFORMS).forEach(([code, plat]) => {
         const chip = document.createElement("button");
         chip.className = "chip";
         chip.type = "button";
+        chip.dataset.code = code;
         chip.style.setProperty("--pc", plat.color);
         chip.setAttribute("aria-pressed", obSel.has(code) ? "true" : "false");
         chip.innerHTML = '<span class="dot" aria-hidden="true"></span>' + plat.label;
@@ -3285,10 +3428,9 @@
       document.getElementById("ob-go").addEventListener("click", () => {
         const by = parseInt(document.getElementById("ob-birth").value, 10);
         if (by) setBirthYear(by, true);
-        if (obSel.size) {
-          state.platforms = new Set(obSel);
-          refreshPlatChips();
-        }
+        setOwnedPlats(obSel);
+        state.platforms = new Set(obSel);
+        refreshPlatChips();
         dismissOnboard();
         applyFilters();
         updatePlatNudge();
@@ -3296,8 +3438,14 @@
         if (played.size === 0) startTour();
       });
     }
+    document.getElementById("ob-go").textContent = played.size ? "Save" : "Start the quick tour";
+    document.getElementById("ob-skip").textContent = played.size ? "Cancel" : "Skip — show everything";
     document.getElementById("onboard").hidden = false;
   }
+  document.getElementById("plat-owned-btn").addEventListener("click", () => {
+    openPlatformPicker();
+    document.getElementById("onboard").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   (() => {
     let seen = false;
     try { seen = localStorage.getItem("atgipb-onboarded") === "1"; } catch (e) {}
@@ -3354,7 +3502,7 @@
       const list = document.createElement("div");
       list.className = "dense-list";
       byGenre[genre].sort((a, b) => a.y - b.y || a.t.localeCompare(b.t)).forEach(g => {
-        const plat = PLATFORMS[g.p];
+        const plat = PLATFORMS[g.on[0]];
         const row = document.createElement("div");
         row.className = "dense-row";
         const dot = document.createElement("span");
@@ -3393,6 +3541,7 @@
   // actually played, so every suggestion is something they could go boot up.
   const rnd = { pool: "played", n: 5 };
   function rndPlayedPlatforms() {
+    if (ownedPlats.size) return ownedPlats;
     const owned = new Set();
     GAMES.forEach(g => { if (played.has(g.id)) owned.add(g.p); });
     return owned;
@@ -3400,7 +3549,7 @@
   function rndPool() {
     if (rnd.pool === "played") return GAMES.filter(g => played.has(g.id));
     const owned = rndPlayedPlatforms();
-    return GAMES.filter(g => !played.has(g.id) && owned.has(g.p));
+    return GAMES.filter(g => !played.has(g.id) && isOnAny(g, owned));
   }
   function rndPick(pool, n) {
     const a = pool.slice();
@@ -3424,17 +3573,16 @@
         : "Nothing checked yet. Check a game or two, then roll.";
       return;
     }
-    const nPlat = isNew ? rndPlayedPlatforms().size : new Set(pool.map(g => g.p)).size;
+    const nPlat = isNew ? rndPlayedPlatforms().size : new Set(pool.map(g => g.on[0])).size;
     const platWord = nPlat + " platform" + (nPlat === 1 ? "" : "s");
     desc.textContent = isNew
       ? "Drawn from " + pool.length.toLocaleString() + " games you haven\u2019t checked, across the " + platWord + " you already play."
       : "Drawn from the " + pool.length.toLocaleString() + " games you\u2019ve played, across " + platWord + ".";
     rndPick(pool, rnd.n).forEach((g, i) => {
-      const plat = PLATFORMS[g.p];
       const btn = document.createElement("button");
       btn.className = "card";
       btn.type = "button";
-      btn.style.setProperty("--pc", plat.color);
+      btn.style.setProperty("--pc", PLATFORMS[shownPlat(g)].color);
       btn.style.animationDelay = (i * 35) + "ms";
       btn.setAttribute("aria-pressed", played.has(g.id) ? "true" : "false");
       const hrs = hoursMap[g.id] ? Math.round(hoursMap[g.id]) + "h" : null;
@@ -3443,8 +3591,7 @@
         '<span class="body">' +
           '<span class="title"></span>' +
           (g.n ? '<span class="note"></span>' : "") +
-          '<span class="meta"><span class="mono">' + g.y + '</span>' +
-            '<span class="pdot"></span><span class="plat">' + plat.label + '</span>' +
+          '<span class="meta"><span class="mono">' + g.y + '</span>' + platHTML(g) +
             '<span class="sales mono">' + (hrs || fmtSales(g.s)) + '</span>' +
             '<span class="info" title="Open its page \u2014 how it plays, and its history">\u24d8</span></span>' +
         '</span>';
@@ -3510,7 +3657,7 @@
     let steps = [];
     ERAS.forEach((era, i) => {
       if (!era.games) return;
-      let pool = era.games.filter(g => !plats || plats.has(g.p));
+      let pool = era.games.filter(g => !plats || isOnAny(g, plats));
       if (pool.length < 4) pool = era.games;
       const top = pool.slice(0, 12);
       if (top.length >= 4) steps.push({ i, era, top });
@@ -3521,16 +3668,14 @@
     return lived.concat(before);
   }
   function tourCard(g) {
-    const plat = PLATFORMS[g.p];
     const btn = document.createElement("button");
     btn.className = "card";
     btn.type = "button";
-    btn.style.setProperty("--pc", plat.color);
+    btn.style.setProperty("--pc", PLATFORMS[shownPlat(g)].color);
     btn.setAttribute("aria-pressed", played.has(g.id) ? "true" : "false");
     btn.innerHTML = '<span class="box" aria-hidden="true">✓</span>' +
       '<span class="body"><span class="title"></span>' +
-      '<span class="meta"><span class="mono">' + g.y + '</span>' +
-      '<span class="pdot"></span><span class="plat">' + plat.label + '</span></span></span>';
+      '<span class="meta"><span class="mono">' + g.y + '</span>' + platHTML(g) + '</span></span>';
     btn.querySelector(".title").textContent = g.t;
     btn.addEventListener("click", () => {
       const on = !played.has(g.id);
@@ -3916,17 +4061,60 @@
   function buildShareLink(name) {
     return SITE_URL + "#v=" + encodePayload(name, BIRTH_YEAR, played);
   }
-  document.getElementById("share-btn").addEventListener("click", async () => {
-    const btn = document.getElementById("share-btn");
-    if (!played.size) { showToast("Check some games first — the link shares your list", false); return; }
-    const url = buildShareLink(getShareName(true));
-    let ok = false;
-    try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {}
-    if (!ok) window.prompt("Copy your share link:", url);
-    btn.textContent = ok ? "Link copied ✓" : "Share";
-    if (ok) showToast("Link copied — anyone who opens it lands in compare mode against your list", false);
-    setTimeout(() => { btn.textContent = "Share"; }, 2600);
+  // The share panel: the link sits in plain sight to copy by hand, because
+  // in-app browsers (LinkedIn, Instagram) often block clipboard and prompts.
+  const sharePanel = document.getElementById("share-panel");
+  const shareUrlEl = document.getElementById("share-url");
+  function renderShare() {
+    if (sharePanel.hidden) return;
+    const n = played.size;
+    document.getElementById("share-title").textContent = n ? "HERE'S YOUR LINK" : "CHECK A GAME FIRST";
+    document.getElementById("share-desc").textContent = n
+      ? "It holds the " + n.toLocaleString("en-US") + (n === 1 ? " game" : " games") + " you\u2019ve checked so far. Whoever opens it sees your list next to theirs. Added more games since? Copy it again."
+      : "Your link is made from the games you check off. Tick a few below and it appears here.";
+    document.getElementById("share-row").hidden = !n;
+    if (n) shareUrlEl.value = buildShareLink(getShareName(false));
+  }
+  function openShare() {
+    sharePanel.hidden = false;
+    document.getElementById("share-name").value = getShareName(false);
+    document.getElementById("share-status").textContent = "";
+    renderShare();
+    sharePanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (played.size) copyShareLink();
+  }
+  async function copyShareLink() {
+    const status = document.getElementById("share-status");
+    try {
+      await navigator.clipboard.writeText(shareUrlEl.value);
+      status.textContent = "Copied. Paste it anywhere.";
+    } catch (e) {
+      shareUrlEl.focus({ preventScroll: true });
+      shareUrlEl.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e2) {}
+      status.textContent = ok ? "Copied. Paste it anywhere."
+        : "Your browser blocked copying. The link is selected, so copy it yourself.";
+    }
+  }
+  document.getElementById("share-btn").addEventListener("click", openShare);
+  document.getElementById("card-share-btn").addEventListener("click", openShare);
+  document.getElementById("share-copy").addEventListener("click", copyShareLink);
+  document.getElementById("share-close").addEventListener("click", () => { sharePanel.hidden = true; });
+  shareUrlEl.addEventListener("focus", () => shareUrlEl.select());
+  document.getElementById("share-name").addEventListener("input", e => {
+    try { localStorage.setItem("atgipb-sharename", e.target.value.trim().slice(0, 24)); } catch (e2) {}
+    document.getElementById("share-status").textContent = "Link updated. Copy it again.";
+    renderShare();
   });
+  shareReady = true;
+  if (navigator.share) {
+    const nb = document.getElementById("share-native");
+    nb.hidden = false;
+    nb.addEventListener("click", () => {
+      navigator.share({ title: "All The Games I Played Before", text: "I\u2019ve played " + played.size + " of these games. How many have you?", url: shareUrlEl.value }).catch(() => {});
+    });
+  }
   // Group overlap: any number of share links (up to GROUP_MAX) laid over each
   // other - the canon everyone shares, the near-misses and who is holding out,
   // pairwise closeness, and what each person brings alone. The whole group
