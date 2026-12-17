@@ -463,14 +463,7 @@
 
   @media (max-width: 700px) {
     .search { font-size: 16px; }
-    .bar.slim .chips,
-    .bar.slim .search,
-    .bar.slim .hide-played,
-    .bar.slim .status,
-    .bar.slim .bar-row .export { display: none; }
     .era .era-head { position: static; }
-    .filters-row { flex-wrap: wrap; }
-    .filters-row .era-nav { flex: 1 1 100%; min-width: 0; }
   }
 
   .mini-caption { min-height: 18px; font-size: 12px; color: var(--muted); margin: 8px 2px 0; }
@@ -726,6 +719,273 @@
   }
   @keyframes tile-pop { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   @keyframes dot-drop { from { transform: translateY(-560px); } to { transform: translateY(0); } }
+
+  /* ————— Layout shell —————
+     One sticky bar with three jobs in view (find games, open your card, get
+     your link). Platform filters, era jumps (on phones) and the occasional
+     tools live in popovers that hang below the bar. The popovers are
+     absolutely positioned, so the bar's height never changes while scrolling. */
+  .bar-inner {
+    position: relative;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 8px 24px;
+  }
+  .bar-prog { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; min-width: 0; }
+  .bar-prog .progress-track { flex: 0 0 96px; min-width: 0; }
+  .bar-find { display: flex; align-items: center; gap: 8px; flex: 1 1 300px; min-width: 0; max-width: 500px; }
+  .bar-find .search { flex: 1 1 150px; min-width: 0; min-height: 34px; }
+  .bar-acts { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .bar .era-nav { flex: 1 0 100%; min-width: 0; }
+  .bar .export { min-height: 34px; padding: 5px 12px; font-size: 13px; }
+  .search:focus-visible, .hide-played input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .export.primary {
+    background: var(--gold-strong);
+    border-color: var(--gold-strong);
+    color: #17161B;
+    font-weight: 700;
+  }
+  .export.strong { border-color: color-mix(in srgb, var(--gold-strong) 60%, var(--line)); font-weight: 600; }
+  @media (hover: hover) {
+    .export:hover { border-color: color-mix(in srgb, var(--ink) 30%, var(--line)); }
+    .export.primary:hover { border-color: var(--gold-strong); filter: brightness(1.07); }
+  }
+
+  .pop-btn { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+  .pop-btn .sum {
+    color: var(--muted);
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+  }
+  .pop-btn .caret { color: var(--muted); font-size: 8px; }
+  .pop-btn[aria-expanded="true"] { border-color: var(--ink); }
+  .pop-btn[aria-expanded="true"] .caret { transform: rotate(180deg); }
+  .pop-btn.on {
+    background: var(--gold-wash);
+    border-color: color-mix(in srgb, var(--gold-strong) 70%, var(--line));
+  }
+  .pop-btn.on .sum { color: var(--gold); font-weight: 600; }
+  #era-btn { display: none; }
+
+  .pop {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 24px;
+    right: 24px;
+    z-index: 20;
+    max-height: calc(100vh - var(--bar-h, 110px) - 12px);
+    max-height: calc(100dvh - var(--bar-h, 110px) - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px 16px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.2);
+  }
+  .pop.open { display: block; }
+  .pop-title {
+    font-family: "Silkscreen", "Courier New", monospace;
+    font-weight: 400;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+  .pop .chips { flex-wrap: wrap; overflow: visible; padding-bottom: 0; }
+  .pop-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .pop-foot .hide-played { color: var(--ink); margin-right: auto; }
+  /* one hardware family per line */
+  .pop .chip-sep { flex: 0 0 100%; height: 0; margin: 0; background: none; }
+
+  .menu { left: auto; width: 330px; max-width: calc(100% - 48px); padding: 12px 10px; }
+  .menu .pop-title { margin: 12px 8px 4px; }
+  .menu .pop-title:first-child { margin-top: 2px; }
+  .mi {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 6px 8px 7px;
+    border-radius: 8px;
+  }
+  .mi:has(> .export[hidden]) { display: none; }
+  .bar .mi .export {
+    min-height: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .mi .export::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+  .mi .export:focus-visible { outline: none; }
+  .mi .export:focus-visible::after { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .mi-d { font-size: 12px; color: var(--muted); line-height: 1.35; }
+  @media (hover: hover) { .mi:hover { background: var(--surface-2); } }
+
+  /* What the filters are doing, right above the list (not sticky). */
+  .ctx { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 22px; }
+  .ctx-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 7px 8px 7px 12px;
+    border: 1px dashed color-mix(in srgb, var(--gold-strong) 50%, var(--line));
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  /* Panels: tools open one at a time above the player card. */
+  .pcard { scroll-margin-top: calc(var(--bar-h, 110px) + 10px); }
+  .pcard:focus { outline: none; }
+  #player-card { border-color: color-mix(in srgb, var(--gold-strong) 45%, var(--line)); }
+  .pcard-toggle { flex-wrap: wrap; row-gap: 2px; min-height: 46px; }
+  .pcard-inner:has(> .pcard-toggle[aria-expanded="false"]) { padding-bottom: 4px; }
+  .bar .narrow { display: none; }
+  .pcard-tease {
+    margin-left: auto;
+    font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--gold);
+    text-align: right;
+  }
+  .pcard-toggle[aria-expanded="true"] .pcard-tease { display: none; }
+
+  .ptabs {
+    display: flex;
+    gap: 2px;
+    margin-top: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ptab {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 10px 14px;
+    margin-bottom: -1px;
+    font-family: "Silkscreen", "Courier New", monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ptab:hover { color: var(--ink); }
+  .ptab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--gold-strong); }
+  .ptab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .ptab .mono { letter-spacing: 0; font-size: 11px; color: var(--muted); }
+  .ppane > .psyche, .ppane > .tl-wrap, .ppane > .pcard-cols, .ppane > .pcard-badges { margin-top: 14px; }
+  .ppane:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+  #psy-evo-wrap { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 12px 16px 14px; }
+  #psy-evo-wrap .pcol-h { margin-top: 0; }
+
+  @media (pointer: coarse) {
+    .export, .chip, .era-jump, .search, .more-btn, .ptab, .bar .export, .bar-find .search { min-height: 40px; }
+    .export, .chip, .era-jump { display: inline-flex; align-items: center; }
+    .export { min-width: 40px; justify-content: center; }
+    .bar .mi .export { min-width: 0; justify-content: flex-start; }
+    .hide-played { min-height: 40px; }
+    .nudge .x { min-width: 40px; justify-content: center; }
+    .mi { padding-top: 9px; padding-bottom: 10px; }
+    .bar .mi .export { min-height: 0; }
+  }
+
+  @media (max-width: 1040px) {
+    .bar .status .s-txt, .bar-prog .progress-track { display: none; }
+    .bar-find { flex-basis: 200px; }
+  }
+  @media (max-width: 700px) {
+    .hero { padding: 12px 14px 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+    .hero-top, .hero-row { display: contents; }
+    .hero h1 { flex: 1 0 100%; order: 1; }
+    .hero-top .hero-stats { order: 2; flex: 1 0 100%; margin-left: 0; gap: 14px; flex-wrap: nowrap; }
+    .hero-stats span { gap: 5px; font-size: 9px; letter-spacing: 1px; }
+    .hero-stats b { font-size: 14px; }
+    .hero-row p { order: 3; flex: 1 0 100%; font-size: 13.5px; line-height: 1.4; }
+    #tour-open { order: 4; }
+    .funsmith { order: 5; margin-top: 0; padding: 4px 10px; min-height: 40px; }
+    .funsmith .wide { display: none; }
+    #compare .pcard-head { justify-content: flex-start; }
+    main { padding: 4px 14px 40px; }
+    footer .inner { padding: 20px 14px 40px; }
+    .pcard { margin-top: 18px; }
+    .pcard-inner { padding: 4px 14px 16px; }
+    .era { margin-top: 30px; }
+
+    .bar-inner { padding: 6px 14px 7px; gap: 6px 8px; }
+    .bar-prog { order: 1; flex: 1 1 auto; gap: 7px; }
+    .bar-acts { order: 2; margin-left: 0; gap: 6px; }
+    .bar-find { order: 3; flex: 1 0 100%; max-width: none; gap: 6px; }
+    .bar .export { padding: 5px 10px; }
+    .bar .wide { display: none; }
+    .bar .narrow { display: inline; }
+    #filter-btn:not(.on) .sum { display: none; }
+    #filter-btn.on .narrow { display: none; }
+    .progress-label { font-size: 12.5px; }
+    .bar-prog .progress-track {
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 3px;
+      max-width: none;
+      border-radius: 0;
+    }
+    .bar-prog .progress-fill { border-radius: 0; }
+    .pop-btn .sum { max-width: 84px; }
+    #era-btn { display: inline-flex; }
+    .pop, .menu { left: 0; right: 0; width: auto; max-width: none; border-left: none; border-right: none; padding-left: 14px; padding-right: 14px; }
+    .menu { padding-left: 6px; padding-right: 6px; }
+    .bar .era-nav { display: none; }
+    .bar .era-nav.open {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.2);
+    }
+    .bar .era-nav .era-nav-label { flex: 0 0 100%; }
+    .bar .era-nav .era-jump { flex: 1 1 28%; font-size: 12.5px; justify-content: center; }
+    .bar .era-nav .era-jump .to { display: inline; }
+    .ptab { padding: 10px 6px; letter-spacing: 0.5px; flex: 1 1 auto; text-align: center; }
+    .pcard-tease { margin-left: 0; flex: 1 0 100%; text-align: left; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pop.open, .bar .era-nav.open { animation: pop-in 0.12s ease-out; }
+    .export { transition: background 0.12s ease, border-color 0.12s ease; }
+  }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 </style>
 
 <header class="hero">
@@ -738,7 +998,7 @@
   </div>
   <a class="funsmith" href="https://funsmith.club" target="_blank" rel="noopener">
     <svg viewBox="0 0 127.14 96.36" width="19" height="14.4" aria-hidden="true" fill="#5865F2"><path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/></svg>
-    Join the Funsmith Club
+    <span><span class="wide">Join the </span>Funsmith Club</span>
   </a>
   </div>
   <div class="hero-row">
@@ -749,33 +1009,46 @@
 
 <div class="bar">
   <div class="bar-inner">
-    <div class="bar-row">
-      <span class="progress-label mono" id="overall-label">0 / 0</span>
+    <div class="bar-prog">
+      <span class="progress-label mono" id="overall-label" title="Games checked">0 / 0</span>
       <div class="progress-track"><div class="progress-fill" id="overall-fill"></div></div>
-      <input class="search" id="search" type="search" placeholder="Search games…" aria-label="Search games">
-      <label class="hide-played"><input type="checkbox" id="hide-played"> Hide played</label>
-      <button class="export" id="dense-btn" type="button" title="A dense list of just your played games, grouped by genre">☰ By genre</button>
-      <button class="export" id="rnd-btn" type="button" aria-expanded="false" title="Roll a random game — from your own list, or something you missed on the platforms you play">🎲 Random</button>
-      <button class="export" id="check-all-btn" type="button" hidden title="Check every game currently shown by your filters">Check all shown</button>
       <span class="status" id="save-status" data-s="local"><span class="s-dot" aria-hidden="true"></span><span class="s-txt">Local only</span></span>
-      <button class="export" id="import-btn" type="button" title="Load a played-list .json (made by Export) — checks everything in it">Import</button>
-      <button class="export" id="steam-btn" type="button" title="Paste your Steam or Epic library page and check everything at once">🎮 Scan</button>
-      <button class="export" id="compare-btn" type="button" title="Load a friend's exported .json to see your overlap">Compare</button>
-      <button class="export" id="group-btn" type="button" title="Paste several friends' share links and see where all of you overlap">👥 Group</button>
-      <button class="export" id="share-btn" type="button" title="Copy a link that lets anyone compare against your checklist">Share</button>
-      <button class="export" id="owner-compare-btn" type="button" hidden></button>
-      <button class="export" id="export-btn" type="button" title="Download your played list as a .json file">Export</button>
-      <span class="nudge" id="plat-nudge" hidden>
-        <button class="export go" id="plat-nudge-go" type="button" title="Pick the platforms you owned to trim the list down to your life">🎮 Trim to your platforms</button>
-        <button class="export x" id="plat-nudge-x" type="button" aria-label="Dismiss" title="Dismiss">✕</button>
-      </span>
-      <input type="file" id="import-file" accept="application/json,.json" hidden>
-      <input type="file" id="compare-file" accept="application/json,.json" hidden>
     </div>
-    <div class="filters-row">
-      <div class="era-nav" id="era-nav" role="group" aria-label="Jump to era"><span class="era-nav-label" aria-hidden="true">JUMP TO</span></div>
-      <div class="chips" id="chips" role="group" aria-label="Filter by platform"></div>
+    <div class="bar-find">
+      <input class="search" id="search" type="search" placeholder="Search games…" aria-label="Search games">
+      <button class="export pop-btn" id="filter-btn" type="button" aria-expanded="false" aria-controls="filter-pop" title="Show only the platforms you owned"><span aria-hidden="true">🎮</span> <span class="wide">Platforms:</span><span class="narrow">Platforms</span> <span class="sum" id="filter-sum">All</span> <span class="caret" aria-hidden="true">▼</span></button>
+      <div class="pop" id="filter-pop" role="group" aria-label="Filters">
+        <h2 class="pop-title">SHOW ONLY THESE PLATFORMS</h2>
+        <div class="chips" id="chips" role="group" aria-label="Filter by platform"></div>
+        <div class="pop-foot">
+          <label class="hide-played"><input type="checkbox" id="hide-played"> Hide played</label>
+          <button class="export" id="filter-clear" type="button">Clear filters</button>
+          <button class="export strong" id="filter-done" type="button">Done</button>
+        </div>
+      </div>
+      <button class="export pop-btn" id="era-btn" type="button" aria-expanded="false" aria-controls="era-nav" title="Jump to an era">Era <span class="caret" aria-hidden="true">▼</span></button>
     </div>
+    <div class="bar-acts">
+      <button class="export strong" id="card-jump" type="button" title="Open your player card"><span aria-hidden="true">🪪</span> <span class="wide">My card</span><span class="narrow">Card</span></button>
+      <button class="export primary" id="share-btn" type="button" title="Copy a link that lets anyone compare against your checklist">🔗 Get my link</button>
+      <button class="export pop-btn" id="tools-btn" type="button" aria-expanded="false" aria-controls="tools-pop" aria-label="Tools" title="Random pick, compare, import and more"><span aria-hidden="true">☰</span><span class="wide"> Tools</span></button>
+      <div class="pop menu" id="tools-pop" role="group" aria-label="Tools">
+        <h2 class="pop-title">LOOK AT YOUR LIST</h2>
+        <div class="mi"><button class="export" id="dense-btn" type="button" title="A dense list of just your played games, grouped by genre">☰ By genre</button><span class="mi-d">Switch between eras and a dense list of what you played</span></div>
+        <div class="mi"><button class="export" id="rnd-btn" type="button" aria-expanded="false" title="Roll a random game — from your own list, or something you missed on the platforms you play">🎲 Random</button><span class="mi-d">Roll a game to replay, or one you missed</span></div>
+        <h2 class="pop-title">COMPARE</h2>
+        <div class="mi"><button class="export" id="owner-compare-btn" type="button" hidden></button><span class="mi-d">Your list against the site owner's</span></div>
+        <div class="mi"><button class="export" id="group-btn" type="button" title="Paste several friends' share links and see where all of you overlap">👥 Group</button><span class="mi-d">Paste friends' links and see where you all overlap</span></div>
+        <div class="mi"><button class="export" id="compare-btn" type="button" title="Load a friend's exported .json to see your overlap">Compare</button><span class="mi-d">Open a friend's exported file</span></div>
+        <h2 class="pop-title">ADD AND BACK UP</h2>
+        <div class="mi"><button class="export" id="steam-btn" type="button" title="Paste your Steam or Epic library page and check everything at once">🎮 Scan</button><span class="mi-d">Check your whole Steam or Epic library in one paste</span></div>
+        <div class="mi"><button class="export" id="import-btn" type="button" title="Load a played-list .json (made by Export) — checks everything in it">Import</button><span class="mi-d">Load a list you saved with Export</span></div>
+        <div class="mi"><button class="export" id="export-btn" type="button" title="Download your played list as a .json file">Export</button><span class="mi-d">Download your list as a file</span></div>
+      </div>
+    </div>
+    <div class="era-nav" id="era-nav" role="group" aria-label="Jump to era"><span class="era-nav-label" aria-hidden="true">JUMP TO</span></div>
+    <input type="file" id="import-file" accept="application/json,.json" hidden>
+    <input type="file" id="compare-file" accept="application/json,.json" hidden>
   </div>
 </div>
 
@@ -788,7 +1061,7 @@
       <div class="ob-plats" id="ob-plats"></div>
       <div class="pcard-actions" style="margin-top: 14px;">
         <label class="hide-played">Born <input id="ob-birth" class="search" type="number" min="1930" max="2020" step="1" style="width:76px;flex:0 0 auto;"></label>
-        <button class="export" id="ob-go" type="button">Start the quick tour</button>
+        <button class="export primary" id="ob-go" type="button">Start the quick tour</button>
         <button class="export" id="ob-skip" type="button">Skip — show everything</button>
       </div>
     </div>
@@ -805,7 +1078,7 @@
       </div>
       <textarea id="steam-paste" class="steam-paste" placeholder="Paste your copied Steam or Epic page here…"></textarea>
       <div class="pcard-actions" style="margin-top: 10px;">
-        <button class="export" id="steam-match" type="button">Match my games</button>
+        <button class="export primary" id="steam-match" type="button">Match my games</button>
         <button class="export" id="steam-close" type="button">Close</button>
         <span class="mono" id="steam-result" style="align-self: center; color: var(--muted); font-size: 12px;"></span>
       </div>
@@ -819,54 +1092,9 @@
       <div class="tour-grid" id="tour-grid"></div>
       <div class="pcard-actions" style="margin-top: 14px;">
         <button class="export" id="tour-back" type="button">← Back</button>
-        <button class="export" id="tour-next" type="button">Next era →</button>
+        <button class="export primary" id="tour-next" type="button">Next era →</button>
         <button class="export" id="tour-skip" type="button">Skip to the full list</button>
         <span class="mono" id="tour-count" style="align-self: center; color: var(--muted); font-size: 12px;"></span>
-      </div>
-    </div>
-  </section>
-  <section class="pcard">
-    <div class="pcard-inner">
-      <button class="pcard-toggle" id="pcard-toggle" type="button" aria-expanded="false">+ YOUR PLAYER CARD <span class="mono" id="pcard-count"></span></button>
-      <div class="pcard-body" id="pcard-body" hidden>
-        <div class="pcard-head">
-          <div>
-            <span class="pcard-eyebrow">PLAYER PROFILE</span>
-            <h2 class="pcard-arch px" id="pcard-arch"></h2>
-            <p class="pcard-desc" id="pcard-desc"></p>
-          </div>
-          <div class="pcard-actions">
-            <label class="hide-played">Born <input id="birth-year" class="search" type="number" min="1930" max="2020" step="1" style="width:76px;flex:0 0 auto;"></label>
-            <button class="export" id="card-btn" type="button" hidden>Save card as image</button>
-            <button class="export" id="gif-btn" type="button" hidden>🎞️ Get animated GIF</button>
-          </div>
-        </div>
-        <div id="pcard-detail">
-          <div class="pcard-stats" id="pcard-stats"></div>
-          <div class="psyche" id="psyche">
-            <h3 class="pcol-h">THE GAMES THAT BUILT YOUR TASTE</h3>
-            <div class="psyche-grid">
-              <div class="psy-radar-wrap"><div id="psy-radar"></div><button class="export" id="hours-toggle" type="button" hidden title="Re-weigh your taste by tracked playtime instead of counting every game equally">⏱ Weight by hours</button></div>
-              <div class="psy-main">
-                <h3 class="psy-title px" id="psy-title"></h3>
-                <p class="psy-prose" id="psy-prose"></p>
-                <div id="psy-clusters"></div>
-                <p class="mini-caption" id="psy-note"></p>
-              </div>
-            </div>
-            <div id="psy-evo-wrap" hidden>
-              <h3 class="pcol-h">YOUR TASTE OVER TIME</h3>
-              <div class="psy-evo" id="psy-evo"></div>
-            </div>
-          </div>
-          <div class="tl-wrap"><div class="tl-scroll" id="tl"></div><p class="mini-caption" id="tl-caption">Tap a dot to see the game.</p></div>
-          <div class="pcard-cols">
-            <div><h3 class="pcol-h">PLATFORMS</h3><div id="pcard-plat"></div></div>
-            <div><h3 class="pcol-h">EMOTIONAL PALETTE</h3><div id="pcard-emotions"></div></div>
-          </div>
-          <div class="pcard-badges" id="pcard-badges"></div>
-          <p class="mini-caption" id="badge-caption">Tap a badge for its name and how to earn it.</p>
-        </div>
       </div>
     </div>
   </section>
@@ -897,7 +1125,7 @@
       <textarea id="grp-paste" class="steam-paste" placeholder="Paste share links here…"></textarea>
       <div class="pcard-actions" style="margin-top: 10px;">
         <label class="hide-played"><input type="checkbox" id="grp-me" checked> Include my list</label>
-        <button class="export" id="grp-go" type="button">Find the overlap</button>
+        <button class="export primary" id="grp-go" type="button">Find the overlap</button>
         <button class="export" id="grp-in-close" type="button">Close</button>
         <span class="mono" id="grp-in-result" style="align-self: center; color: var(--muted); font-size: 12px;"></span>
       </div>
@@ -967,9 +1195,80 @@
       <div class="grid" id="rnd-grid"></div>
     </div>
   </section>
+  <section class="pcard" id="player-card">
+    <div class="pcard-inner">
+      <button class="pcard-toggle" id="pcard-toggle" type="button" aria-expanded="false" aria-controls="pcard-body">+ YOUR PLAYER CARD <span class="mono" id="pcard-count"></span><span class="pcard-tease" id="pcard-tease"></span></button>
+      <div class="pcard-body" id="pcard-body" hidden>
+        <div class="pcard-head">
+          <div>
+            <span class="pcard-eyebrow">PLAYER PROFILE</span>
+            <h2 class="pcard-arch px" id="pcard-arch"></h2>
+            <p class="pcard-desc" id="pcard-desc"></p>
+          </div>
+          <div class="pcard-actions">
+            <button class="export primary" type="button" data-click="share-btn">🔗 Get my link</button>
+            <button class="export" id="card-btn" type="button" hidden>Save card as image</button>
+            <button class="export" id="gif-btn" type="button" hidden>🎞️ Get animated GIF</button>
+            <label class="hide-played">Born <input id="birth-year" class="search" type="number" min="1930" max="2020" step="1" style="width:76px;flex:0 0 auto;"></label>
+          </div>
+        </div>
+        <div id="pcard-detail">
+          <div class="pcard-stats" id="pcard-stats"></div>
+          <div class="ptabs" role="tablist" aria-label="Player card sections">
+            <button class="ptab" type="button" role="tab" id="ptab-taste" aria-controls="ppane-taste" aria-selected="true">TASTE</button>
+            <button class="ptab" type="button" role="tab" id="ptab-time" aria-controls="ppane-time" aria-selected="false" tabindex="-1">TIMELINE</button>
+            <button class="ptab" type="button" role="tab" id="ptab-plat" aria-controls="ppane-plat" aria-selected="false" tabindex="-1">PLATFORMS</button>
+            <button class="ptab" type="button" role="tab" id="ptab-badges" aria-controls="ppane-badges" aria-selected="false" tabindex="-1">BADGES <span class="mono" id="ptab-badges-n"></span></button>
+          </div>
+          <div class="ppane" role="tabpanel" id="ppane-taste" aria-labelledby="ptab-taste" tabindex="0">
+            <div class="psyche" id="psyche">
+              <h3 class="pcol-h">THE GAMES THAT BUILT YOUR TASTE</h3>
+              <div class="psyche-grid">
+                <div class="psy-radar-wrap"><div id="psy-radar"></div><button class="export" id="hours-toggle" type="button" hidden title="Re-weigh your taste by tracked playtime instead of counting every game equally">⏱ Weight by hours</button></div>
+                <div class="psy-main">
+                  <h3 class="psy-title px" id="psy-title"></h3>
+                  <p class="psy-prose" id="psy-prose"></p>
+                  <div id="psy-clusters"></div>
+                  <p class="mini-caption" id="psy-note"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ppane" role="tabpanel" id="ppane-time" aria-labelledby="ptab-time" tabindex="0" hidden>
+            <div class="tl-wrap"><div class="tl-scroll" id="tl"></div><p class="mini-caption" id="tl-caption">Tap a dot to see the game.</p></div>
+            <div id="psy-evo-wrap" hidden>
+              <h3 class="pcol-h">YOUR TASTE OVER TIME</h3>
+              <div class="psy-evo" id="psy-evo"></div>
+            </div>
+          </div>
+          <div class="ppane" role="tabpanel" id="ppane-plat" aria-labelledby="ptab-plat" tabindex="0" hidden>
+            <div class="pcard-cols">
+              <div><h3 class="pcol-h">PLATFORMS</h3><div id="pcard-plat"></div></div>
+              <div><h3 class="pcol-h">EMOTIONAL PALETTE</h3><div id="pcard-emotions"></div></div>
+            </div>
+          </div>
+          <div class="ppane" role="tabpanel" id="ppane-badges" aria-labelledby="ptab-badges" tabindex="0" hidden>
+            <div class="pcard-badges" id="pcard-badges"></div>
+            <p class="mini-caption" id="badge-caption">Tap a badge for its name and how to earn it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="ctx" id="ctx">
+    <div class="ctx-row" id="filter-strip" hidden>
+      <span id="filter-strip-txt" role="status"></span>
+      <button class="export" id="check-all-btn" type="button" hidden title="Check every game currently shown by your filters">Check all shown</button>
+      <button class="export" id="filter-strip-clear" type="button">Clear filters</button>
+    </div>
+    <span class="nudge" id="plat-nudge" hidden>
+      <button class="export go" id="plat-nudge-go" type="button" title="Pick the platforms you owned to trim the list down to your life">🎮 Trim to your platforms</button>
+      <button class="export x" id="plat-nudge-x" type="button" aria-label="Dismiss" title="Dismiss">✕</button>
+    </span>
+  </div>
   <div id="dense-view" hidden></div>
   <div id="eras"></div>
-  <p class="empty">No games match — clear the search or platform filters above.</p>
+  <p class="empty">No games match. Clear the search or the platform filter above.</p>
 </main>
 
 <div class="toast" id="toast" hidden>
@@ -980,7 +1279,7 @@
 <footer>
   <div class="inner">
     <p>Sales figures are approximate lifetime totals from mixed public sources — some are franchise, all-platform, or player counts (noted on the card). Within each era, games are sorted best-selling first; “—” means no reliable number. Eras follow North American release years; age labels use the birth year set on your player card (default 1983).</p>
-    <p>Your checkmarks save automatically: to cloud storage where the hosted page supports it (the indicator above shows sync state), and always to this browser as a backup. Export downloads your played list as a JSON file; the 🎮 library scan checks your whole Steam or Epic library from one paste and remembers your playtimes — hit ⏱ on the taste radar to see your profile weighted by where the hours actually went.</p>
+    <p>Your checkmarks save automatically: to cloud storage where the hosted page supports it (the indicator above shows sync state), and always to this browser as a backup. Export, in the Tools menu, downloads your played list as a JSON file; Scan, in the same menu, checks your whole Steam or Epic library from one paste and remembers your playtimes — hit ⏱ on the taste radar to see your profile weighted by where the hours actually went.</p>
     <p>Badge sprites: <a href="https://kyrise.itch.io/" target="_blank" rel="noopener">Kyrise's 16x16 RPG Icon Pack</a> (CC BY 4.0), <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (CC BY 3.0), and <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney game assets</a> (CC0).</p>
     <p>A <a href="https://funsmith.club" target="_blank" rel="noopener">Funsmith Club</a> project — join the game design community on Discord.</p>
   </div>
@@ -6731,6 +7030,185 @@
       }
       reset();
     });
+  })();
+
+  // ————— Layout shell —————
+  // Self-contained: popovers in the sticky bar, one tool panel open at a
+  // time, tabs inside the player card, and the filter summary. It only reads
+  // state and calls existing functions; nothing above depends on it.
+  (() => {
+    const $ = id => document.getElementById(id);
+    const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Popovers hang below the bar (absolutely positioned, so the bar keeps
+    // its height). One open at a time; Escape or a click elsewhere closes.
+    const pops = [["filter-btn", "filter-pop"], ["era-btn", "era-nav"], ["tools-btn", "tools-pop"]]
+      .map(([b, p]) => ({ btn: $(b), pop: $(p) }));
+    const isOpen = p => p.pop.classList.contains("open");
+    function setPop(p, open, refocus) {
+      p.pop.classList.toggle("open", open);
+      p.btn.setAttribute("aria-expanded", open ? "true" : "false");
+      p.pop.style.maxHeight = open
+        ? Math.max(160, innerHeight - barEl.getBoundingClientRect().bottom - 12) + "px" : "";
+      if (open && p.pop.id === "era-nav") p.pop.style.overflowY = "auto"; else p.pop.style.overflowY = "";
+      if (!open && refocus) p.btn.focus();
+    }
+    const closeOthers = (keep, target) => pops.forEach(p => {
+      if (p !== keep && isOpen(p) && !(target && (p.pop.contains(target) || p.btn.contains(target)))) setPop(p, false);
+    });
+    pops.forEach(p => p.btn.addEventListener("click", () => {
+      const open = !isOpen(p);
+      closeOthers(p);
+      setPop(p, open);
+      if (open && p.btn.id === "era-btn") {
+        const first = p.pop.querySelector("button");
+        if (first) first.focus();
+      }
+    }));
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      const p = pops.find(isOpen);
+      if (p) { e.preventDefault(); setPop(p, false, true); }
+    });
+    document.addEventListener("pointerdown", e => closeOthers(null, e.target));
+    document.addEventListener("focusin", e => closeOthers(null, e.target));
+    const [filterPop, eraPop, toolsPop] = pops;
+    toolsPop.pop.addEventListener("click", e => {
+      // (a panel that just opened may already have taken focus; leave it there)
+      if (e.target.closest("button")) setPop(toolsPop, false, toolsPop.pop.contains(document.activeElement));
+    });
+    eraPop.pop.addEventListener("click", e => { if (e.target.closest("button")) setPop(eraPop, false, true); });
+    $("filter-done").addEventListener("click", () => setPop(filterPop, false, true));
+
+    // One tool panel at a time. Any <section class="pcard" id="…"> directly
+    // under <main> counts (the player card itself is exempt), so a panel added
+    // later joins in without being listed here. Opening one closes the rest.
+    const mainEl = $("main");
+    const isPanel = el => el.parentNode === mainEl && el.matches("section.pcard[id]") && el.id !== "player-card";
+    const mayShare = (a, b) => (a === "group-in" && b === "group") || (a === "group" && b === "group-in");
+    new MutationObserver(recs => {
+      let shown = null;
+      recs.forEach(r => { if (isPanel(r.target) && !r.target.hidden) shown = r.target; });
+      if (shown) {
+        mainEl.querySelectorAll(":scope > section.pcard[id]").forEach(o => {
+          if (o !== shown && isPanel(o) && !o.hidden && !mayShare(o.id, shown.id)) o.hidden = true;
+        });
+        // Hand keyboard focus to the panel when it was opened from the menu.
+        const act = document.activeElement;
+        if (!act || act === document.body || act === toolsPop.btn || toolsPop.pop.contains(act)) {
+          shown.tabIndex = -1;
+          shown.focus({ preventScroll: true });
+        }
+      }
+      $("rnd-btn").setAttribute("aria-expanded", $("rnd-panel").hidden ? "false" : "true");
+    }).observe(mainEl, { attributes: true, attributeFilter: ["hidden"], subtree: true });
+
+    // Player card tabs.
+    const tabs = [...document.querySelectorAll(".ptabs [role=tab]")];
+    function selectTab(tab, focus) {
+      tabs.forEach(t => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        $(t.getAttribute("aria-controls")).hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => selectTab(t));
+      t.addEventListener("keydown", e => {
+        const to = e.key === "ArrowRight" ? tabs[(i + 1) % tabs.length]
+          : e.key === "ArrowLeft" ? tabs[(i + tabs.length - 1) % tabs.length]
+          : e.key === "Home" ? tabs[0]
+          : e.key === "End" ? tabs[tabs.length - 1] : null;
+        if (to) { e.preventDefault(); selectTab(to, true); }
+      });
+    });
+    const syncCardBits = () => {
+      const tease = played.size ? $("pcard-arch").textContent : "Check games and it builds itself";
+      if ($("pcard-tease").textContent !== tease) $("pcard-tease").textContent = tease;
+      const tiles = document.querySelectorAll("#pcard-badges .btile");
+      $("ptab-badges-n").textContent = tiles.length
+        ? document.querySelectorAll("#pcard-badges .btile:not(.locked)").length + "/" + tiles.length : "";
+    };
+    new MutationObserver(syncCardBits).observe($("pcard-arch"), { childList: true, characterData: true, subtree: true });
+    new MutationObserver(syncCardBits).observe($("pcard-badges"), { childList: true });
+    syncCardBits();
+
+    // "My card" in the bar: open the card and bring it into view.
+    $("card-jump").addEventListener("click", () => {
+      const tgl = $("pcard-toggle");
+      if (tgl.getAttribute("aria-expanded") !== "true") tgl.click();
+      $("player-card").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
+      tgl.focus({ preventScroll: true });
+    });
+    // Extra buttons that stand in for one in the bar.
+    document.querySelectorAll("[data-click]").forEach(b =>
+      b.addEventListener("click", () => $(b.dataset.click).click()));
+
+    // Filter summary: the bar button says what is on, and a strip above the
+    // list says what you are looking at and offers the bulk actions.
+    function clearFilters() {
+      state.platforms.clear();
+      state.query = "";
+      state.hidePlayed = false;
+      $("search").value = "";
+      $("hide-played").checked = false;
+      refreshPlatChips();
+      applyFilters();
+      syncFilters();
+    }
+    function syncFilters() {
+      const names = [...state.platforms].map(c => PLATFORMS[c] ? PLATFORMS[c].label : c);
+      const short = !names.length ? "All"
+        : names.length <= 2 ? names.join(", ")
+        : names[0] + " +" + (names.length - 1);
+      const sum = short + (state.hidePlayed ? " · unplayed" : "");
+      if ($("filter-sum").textContent !== sum) $("filter-sum").textContent = sum;
+      const on = names.length > 0 || state.hidePlayed;
+      $("filter-btn").classList.toggle("on", on);
+      const active = on || !!state.query;
+      $("filter-clear").disabled = !active;
+      const strip = $("filter-strip");
+      if (strip.hidden === active) strip.hidden = !active;
+      if (!active) return;
+      const parts = [];
+      if (names.length) parts.push(names.length <= 4 ? names.join(", ") : names.slice(0, 3).join(", ") + " +" + (names.length - 3) + " more");
+      if (state.query) parts.push("“" + state.query + "”");
+      if (state.hidePlayed) parts.push("unplayed only");
+      const n = GAMES.filter(visible).length;
+      const txt = "Showing " + parts.join(" · ") + " — " + n + (n === 1 ? " game" : " games");
+      if ($("filter-strip-txt").textContent !== txt) $("filter-strip-txt").textContent = txt;
+    }
+    $("filter-clear").addEventListener("click", clearFilters);
+    $("filter-strip-clear").addEventListener("click", clearFilters);
+    // Filters change from several places (chips, search, the platform picker),
+    // so resync after any interaction instead of hooking each one.
+    let syncQueued = false;
+    const queueSync = () => {
+      if (syncQueued) return;
+      syncQueued = true;
+      setTimeout(() => { syncQueued = false; syncFilters(); }, 0);
+    };
+    ["click", "input", "change"].forEach(t => document.addEventListener(t, queueSync));
+    syncFilters();
+
+    // Import / Compare / Export report by rewriting their own label. Now that
+    // they sit in a menu that closes, echo the result as a toast.
+    const idle = { "import-btn": ["Import"], "compare-btn": ["Compare"], "export-btn": ["Export", "Exporting…"] };
+    Object.keys(idle).forEach(id => {
+      new MutationObserver(() => {
+        const txt = $(id).textContent.trim();
+        if (txt && !idle[id].includes(txt)) showToast(txt, false);
+      }).observe($(id), { childList: true, characterData: true, subtree: true });
+    });
+    // The share button keeps its label after the old handler resets it.
+    new MutationObserver(() => {
+      if ($("share-btn").textContent === "Share") $("share-btn").textContent = "🔗 Get my link";
+    }).observe($("share-btn"), { childList: true, characterData: true, subtree: true });
+
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateBarH);
+    updateBarH();
   })();
 </script>
 
